@@ -53,12 +53,14 @@ export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: S
 
   const workouts: Workout[] = []
   const shares: ShareEvent[] = []
-  const stopper = new Set(['m5', 'm9', 'm14', 'm21', 'm7', 'm12', 'm18', 'm23', 'm25']) // שיתפו בעבר והפסיקו
+  const stopper = new Set(['m5', 'm9', 'm12', 'm14', 'm21']) // שיתפו בעבר והפסיקו
   const sharer = new Set(members.filter((_, i) => i % 5 !== 3).map((m) => m.id))
 
   for (const m of members) {
     const count = 4 + Math.floor(rand() * 9)
     const offsets = Array.from({ length: count }, () => Math.floor(rand() * 58)).sort((a, b) => b - a)
+    // האימון האחרון של כל מתאמן הוא בעשרת הימים האחרונים, כך שההפסקה נובעת משיתוף ולא מחוסר פעילות
+    offsets[offsets.length - 1] = Math.floor(rand() * 10)
     offsets.forEach((daysAgo, j) => {
       const w = pick(WORKOUTS)
       const wid = `w${m.id}-${j}`
@@ -71,7 +73,7 @@ export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: S
         metricLabel: w.metricLabel,
         metricValue: pick(w.values),
       })
-      if (sharer.has(m.id) && j >= count - 3 && rand() < 0.7) {
+      if (sharer.has(m.id) && j >= count - 3 && (j === count - 1 || rand() < 0.7)) {
         // שיתוף קרוב לתאריך האימון, באימונים האחרונים של המתאמן
         if (stopper.has(m.id) && daysAgo < 20) return
         shares.push({ id: `s${shares.length + 1}`, memberId: m.id, workoutId: wid, date: iso(date + 30 * 60 * 1000) })
