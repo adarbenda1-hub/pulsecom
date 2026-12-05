@@ -1,4 +1,11 @@
-import type { Lead, Member, ShareEvent, Workout } from '../lib/types'
+import type { Lead, Member, MemberStatus, ShareEvent, Workout } from '../lib/types'
+
+const STATUS: Record<string, MemberStatus> = {
+  m7: 'reserve',
+  m16: 'reserve',
+  m12: 'injured',
+  m14: 'returned',
+}
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -49,6 +56,7 @@ export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: S
     nickname: firstName,
     code: `${firstName.slice(0, 2)}${i + 11}`.replace(/\s/g, ''),
     showFullName: i % 3 !== 0,
+    status: STATUS[`m${i + 1}`],
   }))
 
   const workouts: Workout[] = []

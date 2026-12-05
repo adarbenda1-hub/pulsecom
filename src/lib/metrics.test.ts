@@ -37,3 +37,15 @@ describe('stoppedSharing', () => {
     expect(stoppedSharing(members, shares, end).map((m) => m.id)).toEqual(['a'])
   })
 })
+
+describe('מי שבמילואים או בפציעה', () => {
+  it('לא נספר ב"הפסיקו לשתף"', () => {
+    const end = base + 60 * DAY
+    const shares: ShareEvent[] = [
+      { id: 's1', memberId: 'a', workoutId: 'w1', date: new Date(base + 5 * DAY).toISOString() },
+    ]
+    const onReserve = members.map((m) => (m.id === 'a' ? { ...m, status: 'reserve' as const } : m))
+    expect(stoppedSharing(onReserve, shares, end)).toEqual([])
+  })
+})
+

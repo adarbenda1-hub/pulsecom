@@ -1,12 +1,27 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import StatTile from '../components/StatTile'
 import { CURRENT_MEMBER_ID, formatDate } from '../lib/display'
 import { DAY } from '../lib/metrics'
-import { getState } from '../lib/store'
+import { getState, setStatus } from '../lib/store'
+import { STATUS_LABEL, type MemberStatus } from '../lib/types'
+
+const STATUS_OPTIONS: Array<{ value: MemberStatus | undefined; label: string }> = [
+  { value: undefined, label: 'פעיל' },
+  { value: 'reserve', label: STATUS_LABEL.reserve },
+  { value: 'injured', label: STATUS_LABEL.injured },
+  { value: 'returned', label: STATUS_LABEL.returned },
+]
 
 export default function MemberWorkout() {
+  const [, setVersion] = useState(0)
   const { workouts, members } = getState()
   const me = members.find((m) => m.id === CURRENT_MEMBER_ID)!
+
+  function chooseStatus(value: MemberStatus | undefined) {
+    setStatus(me.id, value)
+    setVersion((v) => v + 1)
+  }
   const mine = workouts.filter((w) => w.memberId === me.id)
   const last = mine[0]
   const now = Date.now()
@@ -46,6 +61,26 @@ export default function MemberWorkout() {
           </Link>
         </div>
       )}
+
+      <section className="flex flex-col gap-3 rounded-3xl bg-white/[0.05] p-6">
+        <h2 className="text-lg font-bold">הסטטוס שלך</h2>
+        <p className="text-sm text-white/60">מי שבמילואים או בפציעה לא נחשב אצל המאמן כמי שהפסיק לשתף.</p>
+        <div className="grid grid-cols-2 gap-2">
+          {STATUS_OPTIONS.map((o) => (
+            <button
+              key={o.label}
+              type="button"
+              aria-pressed={me.status === o.value}
+              onClick={() => chooseStatus(o.value)}
+              className={`rounded-full py-3 text-sm font-bold ${
+                me.status === o.value ? 'bg-[var(--accent)] text-black' : 'bg-white/10 text-white/80'
+              }`}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      </section>
 
       <p className="text-sm text-white/50">
         הסטורי כולל רק את הנתון שבחרת. שם מלא יופיע רק אם הפעלת את האפשרות בהגדרות הפרטיות.

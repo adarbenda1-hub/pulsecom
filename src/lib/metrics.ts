@@ -32,8 +32,13 @@ export function sharersInRange(shares: ShareEvent[], from: number, to: number): 
 }
 
 /** הפסיקו לשתף: שיתפו ב-60 הימים שלפני השבועיים האחרונים, ולא שיתפו ב-14 הימים שלפני `endMs` */
+export function isOnBreak(m: Member): boolean {
+  return m.status === 'reserve' || m.status === 'injured'
+}
+
 export function stoppedSharing(members: Member[], shares: ShareEvent[], endMs: number): Member[] {
   return members.filter((m) => {
+    if (isOnBreak(m)) return false
     const mine = shares.filter((s) => s.memberId === m.id).map((s) => Date.parse(s.date))
     const activeBefore = mine.some((t) => t >= endMs - 60 * DAY && t < endMs - 14 * DAY)
     const recent = mine.some((t) => t >= endMs - 14 * DAY && t < endMs)

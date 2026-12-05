@@ -1,7 +1,7 @@
 import { buildDemo } from '../data/demo'
-import type { Lead, Member, ShareEvent, Workout } from './types'
+import type { Lead, Member, MemberStatus, ShareEvent, Workout } from './types'
 
-const KEY = 'pulsecom.v1'
+const KEY = 'pulsecom.v2'
 
 export type AppState = {
   members: Member[]
@@ -55,6 +55,14 @@ export function addLead(referrerId: string, name: string, phone: string): AppSta
     referrerId,
     date: new Date().toISOString(),
   })
+  save(state)
+  return state
+}
+
+export function setStatus(memberId: string, status: MemberStatus | undefined): AppState {
+  const state = getState()
+  const m = state.members.find((x) => x.id === memberId)
+  if (m) m.status = status
   save(state)
   return state
 }

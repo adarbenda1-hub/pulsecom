@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react'
 import StatTile from '../components/StatTile'
 import studio from '../config/studio.json'
 import { displayName, formatDate } from '../lib/display'
+import { STATUS_LABEL } from '../lib/types'
 import {
   leadsInRange,
   monthRange,
   shareRateFirstMonth,
   sharersInRange,
+  isOnBreak,
   stoppedSharing,
 } from '../lib/metrics'
 import { getState } from '../lib/store'
@@ -132,6 +134,19 @@ export default function CoachDashboard() {
           })}
         </section>
       </div>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-bold">בהפסקה</h2>
+        <p className="text-sm text-white/50">לא נספרים ברשימת "הפסיקו לשתף".</p>
+        <div className="grid gap-3 md:grid-cols-3">
+          {members.filter(isOnBreak).map((m) => (
+            <div key={m.id} className="flex justify-between rounded-2xl bg-white/[0.05] px-4 py-3">
+              <span>{displayName(m)}</span>
+              <span className="text-sm text-[var(--accent)]">{STATUS_LABEL[m.status!]}</span>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <p className="text-xs text-white/40">
         נתוני הדמו בדויים. הנתונים נשמרים בדפדפן בלבד.
