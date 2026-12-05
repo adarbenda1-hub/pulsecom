@@ -1,14 +1,55 @@
 @import "tailwindcss";
 
+/* שמות הצבעים מחברים את ה-utility classes למשתני הערכה הנוכחית */
+@theme inline {
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-on-accent: var(--on-accent);
+  --color-mark: var(--mark);
+  --color-app: var(--bg);
+}
+
 :root {
   color-scheme: dark;
+  --accent: #D7FF3A;
+  --bg: #0d0e0d;
+  --fg: #f1eee6;
+  --muted: rgba(241, 238, 230, 0.6);
+  --surface: rgba(255, 255, 255, 0.05);
+  --surface-2: rgba(255, 255, 255, 0.1);
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.2);
+  --on-accent: #000000;
+  --mark: var(--accent);
+  --font-body: 'Assistant', system-ui, sans-serif;
+  --font-display: 'Assistant', system-ui, sans-serif;
+  --font-num: 'Assistant', system-ui, sans-serif;
 }
 
 body {
   margin: 0;
-  background: #0d0e0d;
-  color: #f1eee6;
-  font-family: "Assistant", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+}
+
+.font-num {
+  font-family: var(--font-num);
+}
+
+/* קו הרצפה: קו מלא בברירת מחדל, מקווקו בתעשייתי, ובלוק ירוק בחם */
+.floor-mark {
+  height: 4px;
+  background: var(--mark);
 }
 
 button,
@@ -22,4 +63,44 @@ input:focus-visible,
 select:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* ---- נייר ודיו: מגזין, קווים דקים, בלי כרטיסים עם רקע ---- */
+[data-theme="paper"] h1 {
+  font-size: clamp(3rem, 11vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+[data-theme="paper"] .rounded-2xl,
+[data-theme="paper"] .rounded-3xl {
+  border-radius: 0;
+  border: 1px solid var(--line);
+}
+[data-theme="paper"] .rounded-full {
+  border-radius: 0;
+}
+[data-theme="paper"] .floor-mark {
+  height: 2px;
+}
+
+/* ---- תעשייתי: פינות חדות, קו רצפה מקווקו ---- */
+[data-theme="industrial"] .rounded-2xl,
+[data-theme="industrial"] .rounded-3xl,
+[data-theme="industrial"] .rounded-full {
+  border-radius: 4px;
+}
+[data-theme="industrial"] .floor-mark {
+  height: 0;
+  border-top: 4px dashed var(--mark);
+  background: transparent;
+}
+
+/* ---- חם וקהילתי: פינות מעוגלות, בלוק ירוק כקו ---- */
+[data-theme="warm"] .rounded-2xl,
+[data-theme="warm"] .rounded-3xl {
+  border-radius: 28px;
+}
+[data-theme="warm"] .floor-mark {
+  height: 12px;
+  border-radius: 999px;
 }

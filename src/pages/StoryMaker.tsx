@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import StoryCard, { renderStoryPng, TEMPLATES, type Template } from '../components/StoryCard'
+import { getTheme } from '../lib/themes'
 import { CURRENT_MEMBER_ID, displayName, formatDate, referralUrl } from '../lib/display'
 import { addShare, getState } from '../lib/store'
 
@@ -9,7 +10,7 @@ export default function StoryMaker() {
   const state = getState()
   const workout = state.workouts.find((w) => w.id === workoutId)
   const me = state.members.find((m) => m.id === CURRENT_MEMBER_ID)!
-  const [template, setTemplate] = useState<Template>('graphite')
+  const [template, setTemplate] = useState<Template>('theme')
   const [bgImage, setBgImage] = useState<string | undefined>()
   const [showName, setShowName] = useState(me.showFullName)
   const [message, setMessage] = useState<string | null>(null)
@@ -21,7 +22,7 @@ export default function StoryMaker() {
 
   if (!workout) {
     return (
-      <p className="text-white/70">
+      <p className="text-muted">
         האימון לא נמצא. <Link className="underline" to="/member">חזרה למסך האימון</Link>
       </p>
     )
@@ -29,6 +30,7 @@ export default function StoryMaker() {
 
   const data = {
     template,
+    themeId: getTheme(),
     title: workout.title,
     metricLabel: workout.metricLabel,
     metricValue: workout.metricValue,
@@ -71,11 +73,11 @@ export default function StoryMaker() {
       <div className="flex max-w-md flex-col gap-7">
         <div>
           <h1 className="text-4xl font-extrabold leading-tight">צור סטורי</h1>
-          <p className="mt-2 text-white/60">בחר עיצוב, ואם תרצה, תמונת רקע מהאימון.</p>
+          <p className="mt-2 text-muted">בחר עיצוב, ואם תרצה, תמונת רקע מהאימון.</p>
         </div>
 
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-2 text-sm text-white/60">עיצוב</legend>
+          <legend className="mb-2 text-sm text-muted">עיצוב</legend>
           <div className="flex gap-2">
             {TEMPLATES.map((t) => (
               <button
@@ -84,7 +86,7 @@ export default function StoryMaker() {
                 aria-pressed={template === t.id}
                 onClick={() => setTemplate(t.id)}
                 className={`flex-1 rounded-full py-3 font-bold ${
-                  template === t.id ? 'bg-[var(--accent)] text-black' : 'bg-white/10 text-white/80'
+                  template === t.id ? 'bg-[var(--accent)] text-on-accent' : 'bg-surface-2 text-muted'
                 }`}
               >
                 {t.label}
@@ -93,17 +95,17 @@ export default function StoryMaker() {
           </div>
         </fieldset>
 
-        <label className="flex flex-col gap-2 text-sm text-white/70">
+        <label className="flex flex-col gap-2 text-sm text-muted">
           תמונת רקע (לא חובה)
           <input
             type="file"
             accept="image/*"
             onChange={(e) => onPickImage(e.target.files?.[0])}
-            className="text-white/60"
+            className="text-muted"
           />
         </label>
 
-        <label className="flex items-center gap-3 rounded-2xl bg-white/[0.05] p-4">
+        <label className="flex items-center gap-3 rounded-2xl bg-surface p-4">
           <input
             type="checkbox"
             checked={showName}
@@ -119,14 +121,14 @@ export default function StoryMaker() {
           <button
             type="button"
             onClick={download}
-            className="rounded-full bg-[var(--accent)] py-4 text-lg font-bold text-black"
+            className="rounded-full bg-[var(--accent)] py-4 text-lg font-bold text-on-accent"
           >
             הורד כתמונה
           </button>
           <button
             type="button"
             onClick={copyLink}
-            className="rounded-full border border-white/20 py-4 text-lg font-bold"
+            className="rounded-full border border-line-strong py-4 text-lg font-bold"
           >
             העתק קישור הפניה אישי
           </button>

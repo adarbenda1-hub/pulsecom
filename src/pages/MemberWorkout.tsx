@@ -35,19 +35,19 @@ export default function MemberWorkout() {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6">
       <div>
-        <p className="text-sm text-white/50">שלום {me.firstName}</p>
+        <p className="text-sm text-muted">שלום {me.firstName}</p>
         <h1 className="mt-1 text-4xl font-extrabold leading-tight">האימון שלך הסתיים</h1>
       </div>
 
       {last && (
-        <div className="flex flex-col gap-5 rounded-3xl bg-white/[0.05] p-6">
-          <div className="flex items-center justify-between text-sm text-white/60">
+        <div className="flex flex-col gap-5 rounded-3xl bg-surface p-6">
+          <div className="flex items-center justify-between text-sm text-muted">
             <span>{last.title}</span>
             <span>{formatDate(last.date)}</span>
           </div>
           <div>
-            <div className="text-sm text-white/60">{last.metricLabel}</div>
-            <div className="text-6xl font-extrabold text-[var(--accent)]">{last.metricValue}</div>
+            <div className="text-sm text-muted">{last.metricLabel}</div>
+            <div className="font-num text-6xl font-extrabold text-[var(--accent)]">{last.metricValue}</div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <StatTile label="אימונים החודש" value={String(thisMonth)} />
@@ -55,16 +55,16 @@ export default function MemberWorkout() {
           </div>
           <Link
             to={`/member/story/${last.id}`}
-            className="rounded-full bg-[var(--accent)] py-4 text-center text-lg font-bold text-black"
+            className="rounded-full bg-[var(--accent)] py-4 text-center text-lg font-bold text-on-accent"
           >
             צור סטורי
           </Link>
         </div>
       )}
 
-      <section className="flex flex-col gap-3 rounded-3xl bg-white/[0.05] p-6">
+      <section className="flex flex-col gap-3 rounded-3xl bg-surface p-6">
         <h2 className="text-lg font-bold">הסטטוס שלך</h2>
-        <p className="text-sm text-white/60">מי שבמילואים או בפציעה לא נחשב אצל המאמן כמי שהפסיק לשתף.</p>
+        <p className="text-sm text-muted">מי שבמילואים או בפציעה לא נחשב אצל המאמן כמי שהפסיק לשתף.</p>
         <div className="grid grid-cols-2 gap-2">
           {STATUS_OPTIONS.map((o) => (
             <button
@@ -73,7 +73,7 @@ export default function MemberWorkout() {
               aria-pressed={me.status === o.value}
               onClick={() => chooseStatus(o.value)}
               className={`rounded-full py-3 text-sm font-bold ${
-                me.status === o.value ? 'bg-[var(--accent)] text-black' : 'bg-white/10 text-white/80'
+                me.status === o.value ? 'bg-[var(--accent)] text-on-accent' : 'bg-surface-2 text-muted'
               }`}
             >
               {o.label}
@@ -82,7 +82,7 @@ export default function MemberWorkout() {
         </div>
       </section>
 
-      <p className="text-sm text-white/50">
+      <p className="text-sm text-muted">
         הסטורי כולל רק את הנתון שבחרת. שם מלא יופיע רק אם הפעלת את האפשרות בהגדרות הפרטיות.
       </p>
     </div>

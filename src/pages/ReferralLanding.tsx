@@ -15,7 +15,7 @@ export default function ReferralLanding() {
   const [done, setDone] = useState(false)
 
   if (!referrer) {
-    return <p className="text-white/70">הקישור לא תקין או שפג תוקפו.</p>
+    return <p className="text-muted">הקישור לא תקין או שפג תוקפו.</p>
   }
 
   function onSubmit(e: FormEvent) {
@@ -30,7 +30,7 @@ export default function ReferralLanding() {
     return (
       <div className="mx-auto flex max-w-md flex-col gap-4 text-center">
         <h1 className="text-4xl font-extrabold">קיבלנו, תודה!</h1>
-        <p className="text-white/70">
+        <p className="text-muted">
           נציג מ-BOX 7 יחזור אליך בקרוב לתיאום אימון הניסיון.
         </p>
       </div>
@@ -40,7 +40,7 @@ export default function ReferralLanding() {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-8">
       <div>
-        <p className="text-sm text-white/50">BOX 7 · תל אביב</p>
+        <p className="text-sm text-muted">BOX 7 · תל אביב</p>
         <h1 className="mt-2 text-4xl font-extrabold leading-tight">
           {displayName(referrer)} מתאמן/ת כאן ומזמין/ה אותך לאימון ניסיון
         </h1>
@@ -48,22 +48,22 @@ export default function ReferralLanding() {
 
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
         <label className="flex flex-col gap-2">
-          <span className="text-sm text-white/70">שם מלא</span>
+          <span className="text-sm text-muted">שם מלא</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             autoComplete="name"
-            className="rounded-2xl bg-white/[0.07] px-4 py-4 text-lg"
+            className="rounded-2xl bg-surface px-4 py-4 text-lg"
           />
         </label>
         <label className="flex flex-col gap-2">
-          <span className="text-sm text-white/70">טלפון</span>
+          <span className="text-sm text-muted">טלפון</span>
           <input
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             inputMode="tel"
             autoComplete="tel"
-            className="rounded-2xl bg-white/[0.07] px-4 py-4 text-lg"
+            className="rounded-2xl bg-surface px-4 py-4 text-lg"
           />
         </label>
         {error && (
@@ -71,7 +71,7 @@ export default function ReferralLanding() {
             {error}
           </p>
         )}
-        <button type="submit" className="rounded-full bg-[var(--accent)] py-4 text-lg font-bold text-black">
+        <button type="submit" className="rounded-full bg-[var(--accent)] py-4 text-lg font-bold text-on-accent">
           אני רוצה לנסות
         </button>
       </form>

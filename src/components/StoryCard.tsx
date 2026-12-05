@@ -1,8 +1,10 @@
 import studio from '../config/studio.json'
+import { getTheme, THEMES, type ThemeId } from '../lib/themes'
 
-export type Template = 'graphite' | 'accent' | 'chalk'
+export type Template = 'graphite' | 'accent' | 'chalk' | 'theme'
 
 export const TEMPLATES: Array<{ id: Template; label: string }> = [
+  { id: 'theme', label: 'לפי הערכה' },
   { id: 'graphite', label: 'גרפיט' },
   { id: 'accent', label: 'הדגשה' },
   { id: 'chalk', label: 'גיר' },
@@ -10,6 +12,7 @@ export const TEMPLATES: Array<{ id: Template; label: string }> = [
 
 export type StoryData = {
   template: Template
+  themeId?: ThemeId
   title: string
   metricLabel: string
   metricValue: string
@@ -18,21 +21,47 @@ export type StoryData = {
   bgImage?: string
 }
 
-const palette: Record<Template, { bg: string; fg: string; sub: string }> = {
-  graphite: { bg: '#0d0e0d', fg: '#f1eee6', sub: 'rgba(241,238,230,0.6)' },
-  accent: { bg: studio.accent, fg: '#0d0e0d', sub: 'rgba(13,14,13,0.65)' },
-  chalk: { bg: '#f1eee6', fg: '#0d0e0d', sub: 'rgba(13,14,13,0.6)' },
+type Palette = { bg: string; fg: string; sub: string; value: string; font: string; border: boolean }
+
+const ACCENT = studio.accent
+
+/** צבעי הכרטיס: לפי תבנית קבועה, או לפי הערכה כשהתבנית היא "לפי הערכה" */
+export function paletteFor(template: Template, themeId: ThemeId = getTheme()): Palette {
+  if (template !== 'theme') {
+    const fixed: Record<Exclude<Template, 'theme'>, Palette> = {
+      graphite: { bg: '#0d0e0d', fg: '#f1eee6', sub: 'rgba(241,238,230,0.6)', value: ACCENT, font: "'Assistant'", border: false },
+      accent: { bg: ACCENT, fg: '#0d0e0d', sub: 'rgba(13,14,13,0.65)', value: '#0d0e0d', font: "'Assistant'", border: false },
+      chalk: { bg: '#f1eee6', fg: '#0d0e0d', sub: 'rgba(13,14,13,0.6)', value: '#0d0e0d', font: "'Assistant'", border: false },
+    }
+    return fixed[template]
+  }
+  const t = THEMES.find((x) => x.id === themeId) ?? THEMES[0]
+  const v = (k: string) => {
+    const raw = t.tokens[k]
+    return raw === 'var(--accent)' ? ACCENT : raw
+  }
+  return {
+    bg: v('--story-bg'),
+    fg: v('--story-fg'),
+    sub: v('--story-sub'),
+    value: v('--story-value'),
+    font: v('--font-num'),
+    border: themeId === 'paper',
+  }
 }
 
 /** כרטיס הסטורי על המסך: יחס 9:16 */
 export default function StoryCard(props: StoryData) {
-  const p = palette[props.template]
+  const p = paletteFor(props.template, props.themeId)
+  const radius = props.themeId === 'warm' ? 28 : props.themeId === 'industrial' ? 4 : props.themeId === 'paper' ? 0 : 16
   return (
     <div
-      className="relative flex aspect-[9/16] w-[270px] flex-col justify-between overflow-hidden rounded-2xl p-6"
+      className="relative flex aspect-[9/16] w-[270px] flex-col justify-between overflow-hidden p-6"
       style={{
         background: props.bgImage ? `center / cover url(${props.bgImage})` : p.bg,
         color: p.fg,
+        borderRadius: radius,
+        border: p.border ? `1px solid ${p.fg}` : undefined,
       }}
     >
       {props.bgImage && <div className="absolute inset-0 bg-black/55" />}
@@ -47,10 +76,7 @@ export default function StoryCard(props: StoryData) {
         <span className="text-sm font-semibold" style={{ color: p.sub }}>
           {props.title}
         </span>
-        <span
-          className="text-[68px] font-extrabold leading-none"
-          style={{ color: props.template === 'graphite' ? 'var(--accent)' : p.fg }}
-        >
+        <span className="text-[68px] font-extrabold leading-none" style={{ color: p.value, fontFamily: p.font }}>
           {props.metricValue}
         </span>
         <span className="text-base font-semibold" style={{ color: p.sub }}>
@@ -74,7 +100,7 @@ export async function renderStoryPng(data: StoryData): Promise<Blob> {
   canvas.width = W
   canvas.height = H
   const ctx = canvas.getContext('2d')!
-  const p = palette[data.template]
+  const p = paletteFor(data.template, data.themeId)
 
   await document.fonts.load('800 120px Assistant')
 
@@ -103,9 +129,8 @@ export async function renderStoryPng(data: StoryData): Promise<Blob> {
   ctx.fillStyle = p.sub
   ctx.fillText(data.title, W - 96, 1000)
 
-  const valueColor = data.template === 'graphite' ? studio.accent : p.fg
-  ctx.fillStyle = valueColor
-  ctx.font = '800 300px Assistant'
+  ctx.fillStyle = p.value
+  ctx.font = `800 300px ${p.font.replace(/'/g, '')}`
   ctx.fillText(data.metricValue, W - 96, 1250)
 
   ctx.fillStyle = p.sub

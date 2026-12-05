@@ -78,18 +78,18 @@ export default function CoachDashboard() {
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm text-white/50">{studio.name} · לוח בקרה</p>
+          <p className="text-sm text-muted">{studio.name} · לוח בקרה</p>
           <h1 className="mt-1 text-4xl font-extrabold">שיתוף בחודש הראשון</h1>
         </div>
-        <label className="flex items-center gap-3 text-sm text-white/70">
+        <label className="flex items-center gap-3 text-sm text-muted">
           חודש
           <select
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="rounded-full bg-white/10 px-4 py-2 text-white"
+            className="rounded-full bg-surface-2 px-4 py-2 text-fg"
           >
             {options.map((o) => (
-              <option key={o.value} value={o.value} className="bg-[#0d0e0d]">
+              <option key={o.value} value={o.value} className="bg-app">
                 {o.label}
               </option>
             ))}
@@ -99,29 +99,29 @@ export default function CoachDashboard() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">הצעות לאישור ({pendingOffers.length})</h2>
-        {pendingOffers.length === 0 && <p className="text-sm text-white/50">אין הצעות ממתינות.</p>}
+        {pendingOffers.length === 0 && <p className="text-sm text-muted">אין הצעות ממתינות.</p>}
         <div className="grid gap-4 md:grid-cols-2">
           {pendingOffers.map((o) => {
             const m = members.find((x) => x.id === o.memberId)
             return (
-              <article key={o.id} className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+              <article key={o.id} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5">
                 <div className="flex justify-between text-sm">
                   <span className="font-bold">{OFFER_LABEL[o.type]}</span>
-                  <span className="text-white/60">{m ? displayName(m) : ''}</span>
+                  <span className="text-muted">{m ? displayName(m) : ''}</span>
                 </div>
                 <p className="text-base leading-relaxed">{o.draft}</p>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => decide(o.id, 'approved')}
-                    className="flex-1 rounded-full bg-[var(--accent)] py-2 font-bold text-black"
+                    className="flex-1 rounded-full bg-[var(--accent)] py-2 font-bold text-on-accent"
                   >
                     אשר
                   </button>
                   <button
                     type="button"
                     onClick={() => decide(o.id, 'skipped')}
-                    className="flex-1 rounded-full border border-white/20 py-2 font-bold"
+                    className="flex-1 rounded-full border border-line-strong py-2 font-bold"
                   >
                     דלג
                   </button>
@@ -130,12 +130,12 @@ export default function CoachDashboard() {
             )
           })}
         </div>
-        <p className="text-xs text-white/40">אישור שומר את ההצעה כמאושרת בלבד. בגרסה זו ההודעה לא נשלחת.</p>
+        <p className="text-xs text-muted">אישור שומר את ההצעה כמאושרת בלבד. בגרסה זו ההודעה לא נשלחת.</p>
       </section>
 
-      <div className="rounded-3xl bg-white/[0.05] p-8">
-        <div className="text-sm text-white/60">אחוז המתאמנים ששיתפו לפחות פעם אחת בחודש הראשון</div>
-        <div className="mt-2 text-7xl font-extrabold text-[var(--accent)]">{kpi}%</div>
+      <div className="rounded-3xl bg-surface p-8">
+        <div className="text-sm text-muted">אחוז המתאמנים ששיתפו לפחות פעם אחת בחודש הראשון</div>
+        <div className="font-num mt-2 text-7xl font-extrabold text-[var(--accent)]">{kpi}%</div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -147,38 +147,38 @@ export default function CoachDashboard() {
       <div className="grid gap-6 md:grid-cols-3">
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-bold">שיתפו החודש</h2>
-          {sharedNow.length === 0 && <p className="text-sm text-white/50">אין שיתופים בחודש הזה.</p>}
+          {sharedNow.length === 0 && <p className="text-sm text-muted">אין שיתופים בחודש הזה.</p>}
           {sharedNow.map((m) => (
-            <div key={m.id} className="flex justify-between rounded-2xl bg-white/[0.05] px-4 py-3">
+            <div key={m.id} className="flex justify-between rounded-2xl bg-surface px-4 py-3">
               <span>{displayName(m)}</span>
-              <span className="text-sm text-white/50">{formatDate(lastShareOf(m.id)!)}</span>
+              <span className="text-sm text-muted">{formatDate(lastShareOf(m.id)!)}</span>
             </div>
           ))}
         </section>
 
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-bold">הפסיקו לשתף</h2>
-          {stopped.length === 0 && <p className="text-sm text-white/50">אין מתאמנים כאלה.</p>}
+          {stopped.length === 0 && <p className="text-sm text-muted">אין מתאמנים כאלה.</p>}
           {stopped.map((m) => (
-            <div key={m.id} className="flex justify-between rounded-2xl bg-white/[0.05] px-4 py-3">
+            <div key={m.id} className="flex justify-between rounded-2xl bg-surface px-4 py-3">
               <span>{displayName(m)}</span>
-              <span className="text-sm text-white/50">שיתוף אחרון: {formatDate(lastShareEver(m.id)!)}</span>
+              <span className="text-sm text-muted">שיתוף אחרון: {formatDate(lastShareEver(m.id)!)}</span>
             </div>
           ))}
         </section>
 
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-bold">הגיעו דרך קישור</h2>
-          {fromLinks.length === 0 && <p className="text-sm text-white/50">אין לידים בחודש הזה.</p>}
+          {fromLinks.length === 0 && <p className="text-sm text-muted">אין לידים בחודש הזה.</p>}
           {fromLinks.map((l) => {
             const ref = members.find((m) => m.id === l.referrerId)
             return (
-              <div key={l.id} className="flex flex-col gap-1 rounded-2xl bg-white/[0.05] px-4 py-3">
+              <div key={l.id} className="flex flex-col gap-1 rounded-2xl bg-surface px-4 py-3">
                 <div className="flex justify-between">
                   <span className="font-bold">{l.name}</span>
-                  <span className="text-sm text-white/50">{formatDate(l.date)}</span>
+                  <span className="text-sm text-muted">{formatDate(l.date)}</span>
                 </div>
-                <span className="text-sm text-white/60">הפנה: {ref ? displayName(ref) : 'לא ידוע'}</span>
+                <span className="text-sm text-muted">הפנה: {ref ? displayName(ref) : 'לא ידוע'}</span>
               </div>
             )
           })}
@@ -187,10 +187,10 @@ export default function CoachDashboard() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">בהפסקה</h2>
-        <p className="text-sm text-white/50">לא נספרים ברשימת "הפסיקו לשתף".</p>
+        <p className="text-sm text-muted">לא נספרים ברשימת "הפסיקו לשתף".</p>
         <div className="grid gap-3 md:grid-cols-3">
           {members.filter(isOnBreak).map((m) => (
-            <div key={m.id} className="flex justify-between rounded-2xl bg-white/[0.05] px-4 py-3">
+            <div key={m.id} className="flex justify-between rounded-2xl bg-surface px-4 py-3">
               <span>{displayName(m)}</span>
               <span className="text-sm text-[var(--accent)]">{STATUS_LABEL[m.status!]}</span>
             </div>
@@ -198,7 +198,7 @@ export default function CoachDashboard() {
         </div>
       </section>
 
-      <p className="text-xs text-white/40">
+      <p className="text-xs text-muted">
         נתוני הדמו בדויים. הנתונים נשמרים בדפדפן בלבד.
       </p>
     </div>
