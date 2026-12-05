@@ -1,5 +1,6 @@
 import { buildDemo } from '../data/demo'
-import type { Lead, Member, MemberStatus, ShareEvent, Workout } from './types'
+import { praiseDraft } from './templates'
+import type { Lead, Member, MemberStatus, Offer, ShareEvent, Workout } from './types'
 
 const KEY = 'pulsecom.v2'
 
@@ -8,6 +9,7 @@ export type AppState = {
   workouts: Workout[]
   shares: ShareEvent[]
   leads: Lead[]
+  offers: Offer[]
 }
 
 function seed(): AppState {
@@ -20,7 +22,9 @@ export function getState(): AppState {
   const raw = localStorage.getItem(KEY)
   if (!raw) return seed()
   try {
-    return JSON.parse(raw) as AppState
+    const state = JSON.parse(raw) as AppState
+    state.offers ??= []
+    return state
   } catch {
     return seed()
   }
@@ -63,6 +67,32 @@ export function setStatus(memberId: string, status: MemberStatus | undefined): A
   const state = getState()
   const m = state.members.find((x) => x.id === memberId)
   if (m) m.status = status
+  // "חזרתי" יוצר הצעת פרגון, אלא אם כבר יש אחת ממתינה
+  if (m && status === 'returned') {
+    const hasPending = state.offers.some((o) => o.memberId === m.id && o.type === 'praise' && o.status === 'pending')
+    if (!hasPending) {
+      const monthStart = new Date()
+      monthStart.setDate(1)
+      monthStart.setHours(0, 0, 0, 0)
+      const monthly = state.workouts.filter((w) => w.memberId === m.id && Date.parse(w.date) >= monthStart.getTime()).length
+      state.offers.push({
+        id: `o${Date.now()}`,
+        type: 'praise',
+        memberId: m.id,
+        draft: praiseDraft(m.firstName, monthly),
+        status: 'pending',
+        date: new Date().toISOString(),
+      })
+    }
+  }
+  save(state)
+  return state
+}
+
+export function resolveOffer(offerId: string, status: 'approved' | 'skipped'): AppState {
+  const state = getState()
+  const o = state.offers.find((x) => x.id === offerId)
+  if (o) o.status = status
   save(state)
   return state
 }

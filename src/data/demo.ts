@@ -1,4 +1,5 @@
-import type { Lead, Member, MemberStatus, ShareEvent, Workout } from '../lib/types'
+import { personalDraft, praiseDraft, thanksDraft } from '../lib/templates'
+import type { Lead, Member, MemberStatus, Offer, ShareEvent, Workout } from '../lib/types'
 
 const STATUS: Record<string, MemberStatus> = {
   m7: 'reserve',
@@ -48,7 +49,7 @@ export const TODAY = (() => {
 
 const iso = (t: number) => new Date(t).toISOString()
 
-export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: ShareEvent[]; leads: Lead[] } {
+export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: ShareEvent[]; leads: Lead[]; offers: Offer[] } {
   const members: Member[] = NAMES.map(([firstName, lastInitial], i) => ({
     id: `m${i + 1}`,
     firstName,
@@ -111,5 +112,25 @@ export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: S
   }))
 
   workouts.sort((a, b) => b.date.localeCompare(a.date))
-  return { members, workouts, shares, leads }
+
+  const offers: Offer[] = []
+  const first = (id: string) => members.find((m) => m.id === id)!.firstName
+  const now = new Date().toISOString()
+  // הצעות פרגון למי שחזר
+  for (const m of members.filter((x) => x.status === 'returned')) {
+    offers.push({ id: `o${offers.length + 1}`, type: 'praise', memberId: m.id, status: 'pending', date: now,
+      draft: praiseDraft(m.firstName, 3) })
+  }
+  // הודעה אישית למי שהפסיק לשתף
+  for (const id of ['m5', 'm9', 'm21']) {
+    offers.push({ id: `o${offers.length + 1}`, type: 'personal', memberId: id, status: 'pending', date: now,
+      draft: personalDraft(first(id)) })
+  }
+  // תודה למי שהביא ליד
+  for (const l of leads.slice(0, 3)) {
+    const ref = members.find((m) => m.id === l.referrerId)!
+    offers.push({ id: `o${offers.length + 1}`, type: 'thanks', memberId: ref.id, status: 'pending', date: now,
+      draft: thanksDraft(ref.firstName, l.name.split(' ')[0]) })
+  }
+  return { members, workouts, shares, leads, offers }
 }

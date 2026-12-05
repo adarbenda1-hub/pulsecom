@@ -11,7 +11,14 @@ import {
   isOnBreak,
   stoppedSharing,
 } from '../lib/metrics'
-import { getState } from '../lib/store'
+import { getState, resolveOffer } from '../lib/store'
+import type { OfferType } from '../lib/types'
+
+const OFFER_LABEL: Record<OfferType, string> = {
+  praise: 'פרגון לחוזר',
+  personal: 'הודעה אישית',
+  thanks: 'תודה למפנה',
+}
 
 function monthKey(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
@@ -30,7 +37,14 @@ function monthOptions(anchor: Date): Array<{ value: string; label: string }> {
 }
 
 export default function CoachDashboard() {
-  const { members, workouts, shares, leads } = getState()
+  const [, setVersion] = useState(0)
+  const { members, workouts, shares, leads, offers } = getState()
+  const pendingOffers = offers.filter((o) => o.status === 'pending')
+
+  function decide(id: string, status: 'approved' | 'skipped') {
+    resolveOffer(id, status)
+    setVersion((v) => v + 1)
+  }
   // החודש שמוצג: זה של הפעילות האחרונה בנתונים, כדי שהלוח לא יופיע ריק
   const anchor = useMemo(() => {
     const sharesTimes = shares.map((s) => Date.parse(s.date))
@@ -82,6 +96,42 @@ export default function CoachDashboard() {
           </select>
         </label>
       </div>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-bold">הצעות לאישור ({pendingOffers.length})</h2>
+        {pendingOffers.length === 0 && <p className="text-sm text-white/50">אין הצעות ממתינות.</p>}
+        <div className="grid gap-4 md:grid-cols-2">
+          {pendingOffers.map((o) => {
+            const m = members.find((x) => x.id === o.memberId)
+            return (
+              <article key={o.id} className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+                <div className="flex justify-between text-sm">
+                  <span className="font-bold">{OFFER_LABEL[o.type]}</span>
+                  <span className="text-white/60">{m ? displayName(m) : ''}</span>
+                </div>
+                <p className="text-base leading-relaxed">{o.draft}</p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => decide(o.id, 'approved')}
+                    className="flex-1 rounded-full bg-[var(--accent)] py-2 font-bold text-black"
+                  >
+                    אשר
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => decide(o.id, 'skipped')}
+                    className="flex-1 rounded-full border border-white/20 py-2 font-bold"
+                  >
+                    דלג
+                  </button>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+        <p className="text-xs text-white/40">אישור שומר את ההצעה כמאושרת בלבד. בגרסה זו ההודעה לא נשלחת.</p>
+      </section>
 
       <div className="rounded-3xl bg-white/[0.05] p-8">
         <div className="text-sm text-white/60">אחוז המתאמנים ששיתפו לפחות פעם אחת בחודש הראשון</div>

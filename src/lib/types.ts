@@ -39,3 +39,14 @@ export type Lead = {
   referrerId: string
   date: string
 }
+
+export type OfferType = 'praise' | 'personal' | 'thanks'
+
+export type Offer = {
+  id: string
+  type: OfferType
+  memberId: string
+  draft: string
+  status: 'pending' | 'approved' | 'skipped'
+  date: string
+}
