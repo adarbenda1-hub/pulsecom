@@ -1,0 +1,32 @@
+export type Member = {
+  id: string
+  firstName: string
+  lastInitial: string
+  nickname: string
+  code: string
+  showFullName: boolean
+}
+
+export type Workout = {
+  id: string
+  memberId: string
+  date: string
+  title: string
+  metricLabel: string
+  metricValue: string
+}
+
+export type ShareEvent = {
+  id: string
+  memberId: string
+  workoutId: string
+  date: string
+}
+
+export type Lead = {
+  id: string
+  name: string
+  phone: string
+  referrerId: string
+  date: string
+}
