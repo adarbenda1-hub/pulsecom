@@ -34,10 +34,13 @@ export const COLORS = {
 }
 
 /** כרטיס הסטורי על המסך: יחס 9:16 */
-export default function StoryCard(props: StoryData) {
-  const { template, title, metricLabel, metricValue, name, date, bgImage } = props
+export default function StoryCard(props: StoryData & { width?: number }) {
+  const { template, title, metricLabel, metricValue, name, date, bgImage, width = 270 } = props
   return (
-    <div className="relative flex aspect-[9/16] w-[270px] flex-col overflow-hidden rounded-[2px] border border-line bg-bg text-chalk">
+    <div
+      className="relative flex aspect-[9/16] flex-col overflow-hidden rounded-[2px] border border-line bg-bg text-chalk"
+      style={{ width }}
+    >
       {template === 'area' && bgImage && (
         <div
           className="absolute inset-0"

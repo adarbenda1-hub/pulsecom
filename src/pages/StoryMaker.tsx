@@ -5,6 +5,7 @@ import StoryCard, { renderStoryPng, TEMPLATES, type Template } from '../componen
 import studio from '../config/studio.json'
 import { CURRENT_MEMBER_ID, formatDate, referralUrl } from '../lib/display'
 import { addShare, getState } from '../lib/store'
+import { BACKGROUNDS, backgroundUrl, type BackgroundId } from '../lib/backgrounds'
 
 export default function StoryMaker() {
   const { workoutId } = useParams()
@@ -13,6 +14,7 @@ export default function StoryMaker() {
   const me = state.members.find((m) => m.id === CURRENT_MEMBER_ID)!
   const [template, setTemplate] = useState<Template>('board')
   const [bgImage, setBgImage] = useState<string | undefined>()
+  const [bgId, setBgId] = useState<BackgroundId | 'upload' | undefined>()
   const [showName, setShowName] = useState(me.showFullName)
   const [message, setMessage] = useState<string | null>(null)
 
@@ -40,7 +42,10 @@ export default function StoryMaker() {
   function onPickImage(file: File | undefined) {
     if (!file) return
     const reader = new FileReader()
-    reader.onload = () => setBgImage(reader.result as string)
+    reader.onload = () => {
+      setBgImage(reader.result as string)
+      setBgId('upload')
+    }
     reader.readAsDataURL(file)
   }
 
@@ -52,13 +57,13 @@ export default function StoryMaker() {
     a.download = `pulsecom-${workout!.id}-${template}.png`
     a.click()
     URL.revokeObjectURL(url)
-    addShare(me.id, workout!.id)
+    addShare(me.id, workout!.id, { template, showName, background: bgId })
     setMessage('התמונה ירדה, והשיתוף נרשם.')
   }
 
   async function copyLink() {
     await navigator.clipboard.writeText(referralUrl(me.code))
-    addShare(me.id, workout!.id)
+    addShare(me.id, workout!.id, { template, showName, background: bgId })
     setMessage('הקישור הועתק, והשיתוף נרשם.')
   }
 
@@ -97,8 +102,34 @@ export default function StoryMaker() {
           </div>
         </fieldset>
 
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-2 text-[13px] text-chalk-dim">רקע לתבנית שטח</legend>
+          <div role="radiogroup" className="grid grid-cols-4 gap-2">
+            {BACKGROUNDS.map((b) => {
+              const selected = bgId === b.id
+              return (
+                <button
+                  key={b.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => {
+                    setBgId(b.id)
+                    setBgImage(backgroundUrl(b.id))
+                  }}
+                  className={`min-h-[52px] rounded-[2px] text-[13px] hover:bg-surface-2 ${
+                    selected ? 'border-2 border-accent text-chalk' : 'border border-line text-chalk-dim'
+                  }`}
+                >
+                  {b.label}
+                </button>
+              )
+            })}
+          </div>
+        </fieldset>
+
         <label className="flex flex-col gap-2 text-[13px] text-chalk-dim">
-          תמונת רקע (לא חובה)
+          או תמונה משלך (לא חובה)
           <input type="file" accept="image/*" onChange={(e) => onPickImage(e.target.files?.[0])} className="text-chalk" />
         </label>
 
@@ -118,7 +149,7 @@ export default function StoryMaker() {
           <Button block onClick={download}>
             הורדה
           </Button>
-          <a href={whatsappUrl} target="_blank" rel="noreferrer" onClick={() => addShare(me.id, workout.id)} className={buttonClass('secondary', true)}>
+          <a href={whatsappUrl} target="_blank" rel="noreferrer" onClick={() => addShare(me.id, workout.id, { template, showName, background: bgId })} className={buttonClass('secondary', true)}>
             שתפי בוואטסאפ
           </a>
           <Button variant="secondary" block onClick={copyLink}>
