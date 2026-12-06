@@ -1,28 +1,28 @@
-import { FAV, FOOT_T, MARK, WORDMARK } from './logoData'
+import { MARK, WORDMARK } from './logoData'
 
 export type LogoVariant = 'wordmark' | 'badge'
 
 /**
- * הלוגו של PulseCom. הכול נתיבים מתומרים מתוך Bungee, כך שהלוגו לא תלוי בטעינת פונטים.
- * הגזע והרגל של ה-L נשארים בדיו, והדופק בצבע ההדגשה.
+ * הלוגו של PulseCom. כל הצורות נתיבים מתומרים מתוך Bungee (ראו scripts/gen-logo.py),
+ * כך שהלוגו לא תלוי בטעינת פונטים. ה-L והקו בדיו, והפעימה בעגבנייה.
  */
-export default function Logo({
-  variant = 'wordmark',
-  className = '',
-}: {
-  variant?: LogoVariant
-  className?: string
-}) {
+export default function Logo({ variant = 'wordmark', className = '' }: { variant?: LogoVariant; className?: string }) {
   if (variant === 'badge') {
-    // מדבקה עגולה: סימן ה-L עם הדופק, על שוליים לבנים וצל מוזז
-    const R = 1450
-    const cx = MARK.width / 2
-    const cy = MARK.height / 2
+    // מדבקה עגולה: הסימן בתוך העיגול, בגובה 60% מהקוטר, במרכז. שוליים לבנים וצל מוזז
+    const D = 1900
+    const R = D / 2
+    const k = (0.6 * D) / MARK.height
+    const tx = D / 2 - (MARK.width * k) / 2
+    const ty = D / 2 - (MARK.height * k) / 2
     return (
-      <svg role="img" aria-label="PulseCom" viewBox={`${cx - R - 150} ${cy - R - 150} ${2 * R + 300} ${2 * R + 300}`} className={className}>
-        <circle cx={cx + 110} cy={cy + 110} r={R} fill="var(--ink)" />
-        <circle cx={cx} cy={cy} r={R} fill="#FFFDF8" />
-        <Mark data={MARK} x={cx - MARK.width / 2} y={cy - MARK.height / 2} />
+      <svg role="img" aria-label="PulseCom" viewBox={`-150 -150 ${D + 300} ${D + 300}`} className={className}>
+        <circle cx={R + 110} cy={R + 110} r={R} fill="var(--ink)" />
+        <circle cx={R} cy={R} r={R} fill="#FFFDF8" />
+        <g transform={`translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${k.toFixed(4)})`}>
+          <rect x={MARK.stem.x} y={MARK.stem.y} width={MARK.stem.w} height={MARK.stem.h} fill="var(--ink)" />
+          <rect x={MARK.foot.x} y={MARK.foot.y} width={MARK.foot.w} height={MARK.foot.h} fill="var(--ink)" />
+          <path d={MARK.pulse} fill="none" stroke="var(--tomato)" strokeWidth={MARK.pulseT} strokeLinejoin="round" />
+        </g>
       </svg>
     )
   }
@@ -37,27 +37,27 @@ export default function Logo({
     >
       <path d={WORDMARK.letters} fill="var(--ink)" />
       <rect x={WORDMARK.stem.x} y={WORDMARK.stem.y} width={WORDMARK.stem.w} height={WORDMARK.stem.h} fill="var(--ink)" />
-      <path d={WORDMARK.foot} fill="none" stroke="var(--tomato)" strokeWidth={FOOT_T} strokeLinejoin="miter" strokeLinecap="butt" />
+      <rect x={WORDMARK.foot.x} y={WORDMARK.foot.y} width={WORDMARK.foot.w} height={WORDMARK.foot.h} fill="var(--ink)" />
+      <path d={WORDMARK.lineInk} fill="none" stroke="var(--ink)" strokeWidth={WORDMARK.lineT} strokeLinecap="butt" />
+      <path d={WORDMARK.pulse} fill="none" stroke="var(--tomato)" strokeWidth={WORDMARK.pulseT} strokeLinejoin="round" />
     </svg>
   )
 }
 
-function Mark({ data, x, y }: { data: { stem: { x: number; y: number; w: number; h: number }; foot: string }; x: number; y: number }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <rect x={data.stem.x} y={data.stem.y} width={data.stem.w} height={data.stem.h} fill="var(--ink)" />
-      <path d={data.foot} fill="none" stroke="var(--tomato)" strokeWidth={FOOT_T} strokeLinejoin="miter" strokeLinecap="butt" />
-    </g>
-  )
-}
-
-/** סימן ה-L בלבד, לאייקון ולמקומות צרים (ריבוע, בלי חיתוך) */
+/** סימן לאייקון: ריבוע עגבנייה מעוגל, והסימן בנייר (כמו ה-favicon) */
 export function LogoMark({ className = '' }: { className?: string }) {
-  const cy = MARK.height / 2
+  const TILE = 1600
+  const k = (0.7 * TILE) / MARK.height
+  const tx = TILE / 2 - (MARK.width * k) / 2
+  const ty = TILE / 2 - (MARK.height * k) / 2
   return (
-    <svg role="img" aria-label="PulseCom" viewBox={`0 ${cy - FAV.width / 2} ${FAV.width} ${FAV.width}`} className={className}>
-      <rect x={0} y={0} width={227} height={MARK.stem.h} fill="var(--ink)" />
-      <path d={FAV.foot} fill="none" stroke="var(--tomato)" strokeWidth={FOOT_T} strokeLinejoin="miter" strokeLinecap="butt" />
+    <svg role="img" aria-label="PulseCom" viewBox={`0 0 ${TILE} ${TILE}`} className={className}>
+      <rect width={TILE} height={TILE} rx={300} fill="var(--tomato)" />
+      <g transform={`translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${k.toFixed(4)})`}>
+        <rect x={MARK.stem.x} y={MARK.stem.y} width={MARK.stem.w} height={MARK.stem.h} fill="var(--paper)" />
+        <rect x={MARK.foot.x} y={MARK.foot.y} width={MARK.foot.w} height={MARK.foot.h} fill="var(--paper)" />
+        <path d={MARK.pulse} fill="none" stroke="var(--paper)" strokeWidth={MARK.pulseT} strokeLinejoin="round" />
+      </g>
     </svg>
   )
 }

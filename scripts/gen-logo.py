@@ -1,103 +1,115 @@
-"""מייצר נתיבי SVG של הלוגו מתוך Bungee (glyphs מתומרים, בלי תלות בפונט בדפדפן).
-הפלט: src/components/logoData.ts
+"""מייצר את הלוגו של PulseCom מתוך Bungee (נתיבים מתומרים, בלי תלות בפונט בדפדפן).
+הרצה: python3 scripts/gen-logo.py <path-to-Bungee.ttf>
+פלט: src/components/logoData.ts ו-public/favicon.svg
 """
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
-import sys
+import sys, re
 
-FONT = sys.argv[1]
-OUT = 'src/components/logoData.ts'
-f = TTFont(FONT)
-gs = f.getGlyphSet()
-cm = f.getBestCmap()
-hm = f['hmtx']
-glyf = f['glyf']
+f = TTFont(sys.argv[1])
+gs, cm, hm = f.getGlyphSet(), f.getBestCmap(), f['hmtx']
 
-BASE = 720          # קו הבסיס במערכת ה-SVG (ראש האותיות ב-0)
-STEM_X = 69         # שמאל הגזע של ה-l המקורי
-STEM_W = 227        # רוחב הגזע של ה-l המקורי
-FOOT_T = 150        # עובי קו הדופק (הרגל של ה-L)
-FOOT_Y = 880        # מרכז קו הדופק, מתחת לבסיס
-AMP = 105           # גובה הקפיצה למעלה ולמטה
+BASE = 720                 # גובה האותיות (ראש האותיות ב-0, הבסיס ב-720)
+STEM_W = 227               # עובי הגזע של ה-L (מה-l של Bungee)
+SHORT_FOOT = 420           # אורך הרגל הקצרה של ה-L, מתחילת הגזע
+LINE_T = round(STEM_W * 0.6)   # קו ה-SECOM: בערך 60% מעובי הגזע
+YC = 1050                  # מרכז הקו, מתחת לאותיות
+GAP_ABOVE = 0              # הפעימה נשענת על הקו עצמו
+# צורת הפעימה (ביחס למרכז הקו): ירידה קטנה, קפיצה גבוהה, ירידה עמוקה, חזרה לקו
+PULSE_REL = [(0, 0), (70, 80), (175, -300), (280, 204), (355, 0)]
+PULSE_W = 355
 
 def glyph_d(ch, x):
-    g = cm[ord(ch)]
     pen = SVGPathPen(gs, ntos=lambda v: str(round(v)))
-    gs[g].draw(TransformPen(pen, (1, 0, 0, -1, x, BASE)))
+    gs[cm[ord(ch)]].draw(TransformPen(pen, (1, 0, 0, -1, x, BASE)))
     return pen.getCommands()
 
-def advance(ch):
-    return hm[cm[ord(ch)]][0]
+def adv(ch): return hm[cm[ord(ch)]][0]
+def xmax(ch): return glyf_bounds(ch)[1]
+def glyf_bounds(ch):
+    g = f['glyf'][cm[ord(ch)]]; return g.xMin, g.xMax
 
-def bounds(ch):
-    gl = glyf[cm[ord(ch)]]
-    return gl.xMin, gl.xMax
-
-# --- מילה מלאה: P u [L] s e C o m ---
-letters = ['P', 'u', None, 's', 'e', 'C', 'o', 'm']
+# --- המילה: P u L s e C o m. ה-l מוחלף ב-L עם רווח מדויק ---
 x = 0
-letter_d = []
-l_x = None
-for ch in letters:
-    if ch is None:
-        l_x = x                     # מיקום ה-l שמוחלף ב-L
-        x += STEM_W + 95            # רוחב ה-L עצמו, בלי הרווח הריק של ה-l המקורי
+letters, c_x, l_x = [], None, None
+for ch in ['P', 'u', 'l', 's', 'e', 'C', 'o', 'm']:
+    if ch == 'l':
+        l_x = x
+        x += STEM_W + 95
         continue
-    letter_d.append(glyph_d(ch, x))
-    x += advance(ch)
-WORD_END = x - (advance('m') - bounds('m')[1])   # הקצה הימני של ה-m
+    if ch == 'C': c_x = x
+    letters.append(glyph_d(ch, x))
+    x += adv(ch)
+word_end = x - (adv('m') - xmax('m'))
 
-stem_left = l_x + STEM_X
-stem_right = stem_left + STEM_W
-def pulse_path(x_start, x_end, x_peak):
-    """קו דופק: ישר, קפיצה אחת למעלה ולמטה, וחזרה לישר עד הסוף"""
-    y = FOOT_Y
-    return (f"M{x_start} {y} H{x_peak - 120} L{x_peak - 40} {y - AMP} "
-            f"L{x_peak + 40} {y + AMP} L{x_peak + 120} {y} H{x_end}")
+sL = l_x + 69                          # שמאל הגזע
+Y_BOT = YC + LINE_T / 2 + 0           # תחתית הקו (הגזע והרגל נגמרים שם)
+foot_top = YC - STEM_W / 2
+foot_bottom = YC + STEM_W / 2
+X0 = c_x + 20                          # הפעימה מתחילה מתחת ל-C
 
+def rel_points(x0, yc, pts):
+    return [(x0 + dx, yc + dy) for dx, dy in pts]
+
+def path(points):
+    return 'M' + ' L'.join(f'{px:.0f} {py:.0f}' for px, py in points)
+
+pulse_pts = rel_points(X0, YC, PULSE_REL)
 word = {
-    'letters': ''.join(letter_d),
-    'width': WORD_END,
-    'stem': {'x': stem_left, 'y': 0, 'w': STEM_W, 'h': FOOT_Y + FOOT_T / 2},
-    'foot': pulse_path(stem_left, WORD_END, stem_left + (WORD_END - stem_left) * 0.62),
-    'height': FOOT_Y + AMP + FOOT_T / 2,
+    'letters': ''.join(letters),
+    'width': round(word_end),
+    'height': round(YC + 204 + 40),
+    'stem': (sL, 0, STEM_W, round(foot_bottom)),
+    'foot': (sL, round(foot_top), SHORT_FOOT, STEM_W),
+    'line_ink': f"M{sL + SHORT_FOOT} {YC} H{X0} M{X0 + PULSE_W} {YC} H{word_end}",
+    'pulse': path(pulse_pts),
 }
 
-# --- סימן קומפקטי: L + דופק קצר, לאייקון ולמדליה ---
-MARK_LEN = 2600
+# --- הסימן: L עבה עם פעימה שיוצאת מהרגל. לאייקון, למדבקה ולשלט ---
+MY = 900                               # מרכז הפעימה בסימן
+MFOOT = 600                            # אורך הרגל בסימן
+MX0 = MFOOT
+mark_pulse = path(rel_points(MX0, MY, PULSE_REL))
 mark = {
-    'stem': {'x': 0, 'y': 0, 'w': STEM_W, 'h': FOOT_Y + FOOT_T / 2},
-    'foot': pulse_path(0, MARK_LEN, 1500),
-    'width': MARK_LEN,
-    'height': FOOT_Y + AMP + FOOT_T / 2,
+    'stem': (0, 0, STEM_W, round(MY + STEM_W / 2)),
+    'foot': (0, round(MY - STEM_W / 2), MFOOT, STEM_W),
+    'pulse': mark_pulse,
+    'pulse_t': 150,
+    'width': round(MX0 + PULSE_W + 75),
+    'height': round(MY + 204 + 75),
 }
-
-FAV_LEN = 1500
-fav = {'foot': pulse_path(0, FAV_LEN, 900), 'width': FAV_LEN}
 
 ts = f"""// נוצר אוטומטית מ-scripts/gen-logo.py מתוך Bungee. לא לערוך ידנית.
-export const FOOT_T = {FOOT_T}
-
 export const WORDMARK = {{
-  width: {round(word['width'])},
-  height: {round(word['height'])},
+  width: {word['width']},
+  height: {word['height']},
   letters: "{word['letters']}",
-  stem: {{ x: {round(word['stem']['x'])}, y: {word['stem']['y']}, w: {word['stem']['w']}, h: {round(word['stem']['h'])} }},
-  foot: "{word['foot']}",
+  stem: {{ x: {word['stem'][0]}, y: {word['stem'][1]}, w: {word['stem'][2]}, h: {word['stem'][3]} }},
+  foot: {{ x: {word['foot'][0]}, y: {word['foot'][1]}, w: {word['foot'][2]}, h: {word['foot'][3]} }},
+  lineT: {LINE_T},
+  lineInk: "{word['line_ink']}",
+  pulseT: {LINE_T},
+  pulse: "{word['pulse']}",
 }}
 
 export const MARK = {{
   width: {mark['width']},
-  height: {round(mark['height'])},
-  stem: {{ x: {mark['stem']['x']}, y: {mark['stem']['y']}, w: {mark['stem']['w']}, h: {round(mark['stem']['h'])} }},
-  foot: "{mark['foot']}",
-}}
-
-export const FAV = {{
-  width: {fav['width']},
-  foot: "{fav['foot']}",
+  height: {mark['height']},
+  stem: {{ x: {mark['stem'][0]}, y: {mark['stem'][1]}, w: {mark['stem'][2]}, h: {mark['stem'][3]} }},
+  foot: {{ x: {mark['foot'][0]}, y: {mark['foot'][1]}, w: {mark['foot'][2]}, h: {mark['foot'][3]} }},
+  pulseT: {mark['pulse_t']},
+  pulse: "{mark['pulse']}",
 }}
 """
-open(OUT, 'w').write(ts)
-print('written', OUT, 'word width', round(word['width']), 'mark width', mark['width'])
+open('src/components/logoData.ts', 'w', encoding='utf-8').write(ts)
+
+# --- favicon: ריבוע עגבנייה מעוגל, והסימן בנייר ---
+TILE = 1600
+s = 0.7 * TILE / mark['height']
+tx = (TILE - mark['width'] * s) / 2
+ty = (TILE - mark['height'] * s) / 2
+fav = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {TILE} {TILE}"><rect width="{TILE}" height="{TILE}" rx="300" fill="#E8462B"/><g transform="translate({tx:.1f} {ty:.1f}) scale({s:.4f})" fill="none" stroke="#F4EDE0" stroke-linejoin="round"><rect x="0" y="{mark['foot'][1]}" width="{mark['foot'][2]}" height="{mark['foot'][3]}" fill="#F4EDE0" stroke="none"/><rect x="0" y="0" width="{STEM_W}" height="{mark['stem'][3]}" fill="#F4EDE0" stroke="none"/><path d="{mark['pulse']}" stroke-width="{mark['pulse_t']}" stroke-linejoin="round"/></g></svg>
+'''
+open('public/favicon.svg', 'w', encoding='utf-8').write(fav)
+print('ok', word['width'], word['height'], mark['width'], mark['height'])

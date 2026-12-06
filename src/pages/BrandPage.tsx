@@ -14,16 +14,16 @@ export default function BrandPage() {
       <div className="grid gap-8 md:grid-cols-2">
         <section className="flex flex-col items-center gap-4 border border-line bg-paper-2 p-8">
           <span className="self-start text-[13px] text-ink-soft">מדבקה עגולה</span>
-          <Logo variant="badge" className="h-[260px] w-[260px]" />
+          <Logo variant="badge" className="h-[300px] w-[300px]" />
         </section>
         <section className="flex flex-col gap-6 border border-line bg-paper-2 p-8">
-          <span className="text-[13px] text-ink-soft">סימן ואייקון</span>
+          <span className="text-[13px] text-ink-soft">סימן לאייקון (ריבוע עגבנייה)</span>
           <div className="flex items-end gap-8">
             <LogoMark className="h-[160px] w-[160px]" />
             <LogoMark className="h-[64px] w-[64px]" />
             <LogoMark className="h-[32px] w-[32px]" />
           </div>
-          <span className="text-[13px] text-ink-soft">32px, כמו בלשונית הדפדפן</span>
+          <span className="text-[13px] text-ink-soft">32px: ה-L והפעימה נשארים קריאים</span>
         </section>
       </div>
 
