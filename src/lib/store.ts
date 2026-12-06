@@ -1,4 +1,5 @@
 import { buildDemo } from '../data/demo'
+import { now } from './clock'
 import { praiseDraft } from './templates'
 import type { Lead, Member, MemberStatus, Offer, ShareEvent, Workout } from './types'
 
@@ -44,7 +45,7 @@ export function addShare(memberId: string, workoutId: string): AppState {
     id: `s${Date.now()}`,
     memberId,
     workoutId,
-    date: new Date().toISOString(),
+    date: new Date(now()).toISOString(),
   })
   save(state)
   return state
@@ -57,7 +58,7 @@ export function addLead(referrerId: string, name: string, phone: string): AppSta
     name,
     phone,
     referrerId,
-    date: new Date().toISOString(),
+    date: new Date(now()).toISOString(),
   })
   save(state)
   return state
@@ -71,7 +72,7 @@ export function setStatus(memberId: string, status: MemberStatus | undefined): A
   if (m && status === 'returned') {
     const hasPending = state.offers.some((o) => o.memberId === m.id && o.type === 'praise' && o.status === 'pending')
     if (!hasPending) {
-      const monthStart = new Date()
+      const monthStart = new Date(now())
       monthStart.setDate(1)
       monthStart.setHours(0, 0, 0, 0)
       const monthly = state.workouts.filter((w) => w.memberId === m.id && Date.parse(w.date) >= monthStart.getTime()).length
@@ -81,7 +82,7 @@ export function setStatus(memberId: string, status: MemberStatus | undefined): A
         memberId: m.id,
         draft: praiseDraft(m.firstName, monthly),
         status: 'pending',
-        date: new Date().toISOString(),
+        date: new Date(now()).toISOString(),
       })
     }
   }

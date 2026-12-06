@@ -16,3 +16,10 @@ export function referralUrl(code: string): string {
   const base = window.location.href.split('#')[0]
   return `${base}#/r/${code}`
 }
+
+/** ניסוח נכון לפי מספר: "אימון אחד", "2 אימונים" */
+export function workoutsPhrase(n: number): string {
+  if (n === 0) return 'אין אימונים'
+  if (n === 1) return 'אימון אחד'
+  return `${n} אימונים`
+}
