@@ -49,7 +49,7 @@ export default function StoryMaker() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `pulsecom-${workout!.id}.png`
+    a.download = `pulsecom-${workout!.id}-${template}.png`
     a.click()
     URL.revokeObjectURL(url)
     addShare(me.id, workout!.id)
