@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { weekDelta } from '../../lib/dashboard'
+import { useCountUp } from '../../lib/useCountUp'
 
 /** קו מגמה קטן: 8 שבועות, מהישן לחדש. הנקודה האחרונה בהדגשה */
 export function Sparkline({ series, featured = false }: { series: number[]; featured?: boolean }) {
@@ -45,12 +46,13 @@ export default function MetricCard({
   series: number[]
   featured?: boolean
 }) {
+  const shown = useCountUp(value)
   return (
     <div className={`flex flex-col gap-3 bg-surface p-5 ${featured ? 'border-t-2 border-accent' : 'border-t border-line'}`}>
       <span className="text-[13px] tracking-[0.04em] text-chalk-dim">{label}</span>
       <div className="flex items-end justify-between gap-2">
         <span className={`font-num text-[64px] leading-none ${featured ? 'text-accent-text' : 'text-chalk'}`}>
-          {value}
+          {shown}
           {suffix}
         </span>
         <Sparkline series={series} featured={featured} />

@@ -46,16 +46,20 @@ function Section({ n, total, title, children }: { n: number; total: number; titl
   )
 }
 
-/** שורת טבלה: בלי כרטיסים בתוך כרטיסים */
-function Row({ children }: { children: ReactNode }) {
+
+const TOTAL_SECTIONS = 6
+
+/** שורה ברשימה: נכנסת בהדרגה, ומתמלאת בצבע ברחיפה */
+function Row({ children, index = 0 }: { children: ReactNode; index?: number }) {
   return (
-    <div className="flex min-h-[52px] items-center justify-between gap-4 border-b border-line py-3 text-[15px]">
+    <div
+      className="anim-rise flex min-h-[52px] items-center justify-between gap-4 border-b border-line px-1 py-3 text-[15px] transition-colors duration-150 hover:bg-surface-2"
+      style={{ ['--d' as string]: `${index * 30}ms` }}
+    >
       {children}
     </div>
   )
 }
-
-const TOTAL_SECTIONS = 6
 
 export default function CoachDashboard() {
   const [, setVersion] = useState(0)
@@ -81,7 +85,7 @@ export default function CoachDashboard() {
   }
 
   return (
-    <div className="flex flex-col gap-12">
+    <div key={month} className="anim-fade flex flex-col gap-12">
       <div className="flex flex-col gap-5">
         <WarnStripe className="h-2" />
         <div className="flex flex-wrap items-end justify-between gap-6">
@@ -158,8 +162,8 @@ export default function CoachDashboard() {
 
       <Section n={4} total={TOTAL_SECTIONS} title="שיתפו החודש">
         {d.shared.length === 0 && <p className="text-[15px] text-chalk-dim">אין שיתופים בחודש הזה.</p>}
-        {d.shared.map(({ member, lastShare }) => (
-          <Row key={member.id}>
+        {d.shared.map(({ member, lastShare }, i) => (
+          <Row key={member.id} index={i}>
             <span className="flex items-center gap-3"><Avatar member={member} />{displayName(member)}</span>
             <span className="text-[13px] text-chalk-dim">{formatDate(lastShare)}</span>
           </Row>
@@ -168,8 +172,8 @@ export default function CoachDashboard() {
 
       <Section n={5} total={TOTAL_SECTIONS} title="הפסיקו לשתף">
         {d.stopped.length === 0 && <p className="text-[15px] text-chalk-dim">אין מתאמנים כאלה.</p>}
-        {d.stopped.map(({ member, lastShare }) => (
-          <Row key={member.id}>
+        {d.stopped.map(({ member, lastShare }, i) => (
+          <Row key={member.id} index={i}>
             <span className="flex items-center gap-3"><Avatar member={member} />{displayName(member)}</span>
             <span className="text-[13px] text-chalk-dim">שיתוף אחרון: {formatDate(lastShare)}</span>
           </Row>
@@ -189,8 +193,8 @@ export default function CoachDashboard() {
 
       <Section n={6} total={TOTAL_SECTIONS} title="הגיעו דרך קישור">
         {d.leads.length === 0 && <p className="text-[15px] text-chalk-dim">אין לידים בחודש הזה.</p>}
-        {d.leads.map(({ lead, referrer }) => (
-          <Row key={lead.id}>
+        {d.leads.map(({ lead, referrer }, i) => (
+          <Row key={lead.id} index={i}>
             <span className="font-medium">{lead.name}</span>
             <span className="text-[13px] text-chalk-dim">
               הפנה: {referrer ? displayName(referrer) : 'לא ידוע'} · {LEAD_STAGE_LABEL[lead.stage ?? 'new']} · {formatDate(lead.date)}

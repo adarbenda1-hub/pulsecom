@@ -41,7 +41,16 @@ export default function WeeklyBars({ series, nowMs }: { series: number[]; nowMs:
               onMouseLeave={() => setActive(null)}
               onClick={() => setActive(active === idx ? null : idx)}
             >
-              <rect x={x} y={y} width={barW} height={Math.max(0, PAD_TOP + innerH - y)} fill={isCurrent ? 'var(--accent)' : 'var(--chalk-dim)'} opacity={isCurrent ? 1 : 0.35} />
+              <rect
+                className="anim-bar"
+                style={{ ['--d' as string]: `${pos * 40}ms` }}
+                x={x}
+                y={y}
+                width={barW}
+                height={Math.max(0, PAD_TOP + innerH - y)}
+                fill={isCurrent ? 'var(--accent)' : 'var(--chalk-dim)'}
+                opacity={isCurrent ? 1 : 0.35}
+              />
               <text x={x + barW / 2} y={y - 6} textAnchor="middle" className="font-num" fill={isCurrent ? 'var(--accent-text)' : 'var(--chalk-dim)'} fontSize={18}>
                 {v}
               </text>

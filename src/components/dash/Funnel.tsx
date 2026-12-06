@@ -10,6 +10,7 @@ export default function Funnel({ shares, visits, leads }: { shares: number; visi
     <div className="flex flex-col gap-2">
       {stages.map((s, i) => {
         const width = shares === 0 ? 0 : Math.max(4, Math.round((s.value / shares) * 100))
+        const delay = `${i * 150}ms`
         return (
           <div key={s.label} className="flex flex-col gap-2">
             {i > 0 && (
@@ -21,8 +22,8 @@ export default function Funnel({ shares, visits, leads }: { shares: number; visi
               <span className="w-[110px] shrink-0 text-[14px] text-chalk-dim">{s.label}</span>
               <div className="relative h-[40px] flex-1 bg-surface-2">
                 <div
-                  className={`h-full origin-right transition-[width] duration-[400ms] ease-out ${s.accent ? 'bg-accent' : 'bg-chalk-dim/40'}`}
-                  style={{ width: `${width}%`, marginInlineStart: 'auto' }}
+                  className={`anim-fill h-full ${s.accent ? 'bg-accent' : 'bg-chalk-dim/40'}`}
+                  style={{ width: `${width}%`, marginInlineStart: 'auto', ['--d' as string]: delay }}
                 />
               </div>
               <span className={`font-num w-[60px] shrink-0 text-left text-[32px] leading-none ${s.accent ? 'text-accent-text' : 'text-chalk'}`}>
