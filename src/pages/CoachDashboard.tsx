@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
-import StatTile from '../components/StatTile'
+import { useMemo, useState, type ReactNode } from 'react'
+import { Button, SectionNum, Stat, WarnStripe } from '../components/ui'
 import studio from '../config/studio.json'
+import { now } from '../lib/clock'
 import { displayName, formatDate } from '../lib/display'
-import { STATUS_LABEL } from '../lib/types'
 import {
   leadsInRange,
   monthRange,
@@ -12,7 +12,7 @@ import {
   stoppedSharing,
 } from '../lib/metrics'
 import { getState, resolveOffer } from '../lib/store'
-import type { OfferType } from '../lib/types'
+import { STATUS_LABEL, type OfferType } from '../lib/types'
 
 const OFFER_LABEL: Record<OfferType, string> = {
   praise: 'פרגון לחוזר',
@@ -36,6 +36,30 @@ function monthOptions(anchor: Date): Array<{ value: string; label: string }> {
   return out
 }
 
+/** מקטע עם כותרת Karantina ומספור סטנסיל: "01 / 05" */
+function Section({ n, total, title, children }: { n: number; total: number; title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4">
+      <header className="flex items-baseline justify-between gap-4 border-b border-line pb-3">
+        <h2 className="font-title text-[32px] leading-[0.95] text-chalk">{title}</h2>
+        <SectionNum n={n} total={total} />
+      </header>
+      {children}
+    </section>
+  )
+}
+
+/** שורת טבלה: בלי כרטיסים בתוך כרטיסים */
+function Row({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-[52px] items-center justify-between gap-4 border-b border-line py-3 text-[15px]">
+      {children}
+    </div>
+  )
+}
+
+const TOTAL_SECTIONS = 5
+
 export default function CoachDashboard() {
   const [, setVersion] = useState(0)
   const { members, workouts, shares, leads, offers } = getState()
@@ -45,25 +69,27 @@ export default function CoachDashboard() {
     resolveOffer(id, status)
     setVersion((v) => v + 1)
   }
+
   // החודש שמוצג: זה של הפעילות האחרונה בנתונים, כדי שהלוח לא יופיע ריק
   const anchor = useMemo(() => {
     const sharesTimes = shares.map((s) => Date.parse(s.date))
     const leadTimes = leads.map((l) => Date.parse(l.date))
     const times = sharesTimes.length ? sharesTimes : leadTimes
-    return new Date(times.length ? Math.max(...times) : Date.now())
+    return new Date(times.length ? Math.max(...times) : now())
   }, [shares, leads])
   const options = useMemo(() => monthOptions(anchor), [anchor])
   const [month, setMonth] = useState(options[0].value)
 
   const { from, to } = monthRange(month)
   // לא מציגים עתיד: סוף החודש או הרגע הנוכחי, המוקדם מביניהם
-  const endMs = Math.min(to, Date.now())
+  const endMs = Math.min(to, now())
 
   const kpi = shareRateFirstMonth(members, workouts, shares)
   const sharedIds = sharersInRange(shares, from, to)
   const sharedNow = members.filter((m) => sharedIds.has(m.id))
   const stopped = stoppedSharing(members, shares, endMs)
   const fromLinks = leadsInRange(leads, from, to)
+  const onBreak = members.filter(isOnBreak)
 
   const lastShareOf = (id: string) => {
     const ts = shares.filter((s) => s.memberId === id && Date.parse(s.date) >= from && Date.parse(s.date) < to)
@@ -75,132 +101,115 @@ export default function CoachDashboard() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm text-muted">{studio.name} · לוח בקרה</p>
-          <h1 className="mt-1 text-4xl font-extrabold">שיתוף בחודש הראשון</h1>
+    <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-5">
+        <WarnStripe className="h-2" />
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex flex-col gap-2">
+            <span className="text-[13px] tracking-[0.04em] text-chalk-dim">{studio.name} · לוח בקרה</span>
+            <h1 className="font-title text-[56px] leading-[0.95] text-chalk">שיתוף בחודש הראשון</h1>
+          </div>
+          <label className="flex items-center gap-3 text-[13px] text-chalk-dim">
+            חודש
+            <select
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
+              className="min-h-[44px] border-b-2 border-line bg-transparent px-2 text-[15px] text-chalk focus:border-accent focus:outline-none"
+            >
+              {options.map((o) => (
+                <option key={o.value} value={o.value} className="bg-surface">
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
-        <label className="flex items-center gap-3 text-sm text-muted">
-          חודש
-          <select
-            value={month}
-            onChange={(e) => setMonth(e.target.value)}
-            className="rounded-full bg-surface-2 px-4 py-2 text-fg"
-          >
-            {options.map((o) => (
-              <option key={o.value} value={o.value} className="bg-app">
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold">הצעות לאישור ({pendingOffers.length})</h2>
-        {pendingOffers.length === 0 && <p className="text-sm text-muted">אין הצעות ממתינות.</p>}
-        <div className="grid gap-4 md:grid-cols-2">
-          {pendingOffers.map((o) => {
-            const m = members.find((x) => x.id === o.memberId)
-            return (
-              <article key={o.id} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5">
-                <div className="flex justify-between text-sm">
-                  <span className="font-bold">{OFFER_LABEL[o.type]}</span>
-                  <span className="text-muted">{m ? displayName(m) : ''}</span>
-                </div>
-                <p className="text-base leading-relaxed">{o.draft}</p>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => decide(o.id, 'approved')}
-                    className="flex-1 rounded-full bg-[var(--accent)] py-2 font-bold text-on-accent"
-                  >
-                    אשר
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => decide(o.id, 'skipped')}
-                    className="flex-1 rounded-full border border-line-strong py-2 font-bold"
-                  >
-                    דלג
-                  </button>
-                </div>
-              </article>
-            )
-          })}
+      <div className="grid gap-6 md:grid-cols-4">
+        <div className="flex flex-col gap-3 border-t-2 border-accent bg-surface p-6">
+          <span className="text-[13px] tracking-[0.04em] text-chalk-dim">
+            מתאמנים ששיתפו לפחות פעם בחודש הראשון
+          </span>
+          <span className="font-num text-[96px] text-accent-text">{kpi}%</span>
         </div>
-        <p className="text-xs text-muted">אישור שומר את ההצעה כמאושרת בלבד. בגרסה זו ההודעה לא נשלחת.</p>
-      </section>
-
-      <div className="rounded-3xl bg-surface p-8">
-        <div className="text-sm text-muted">אחוז המתאמנים ששיתפו לפחות פעם אחת בחודש הראשון</div>
-        <div className="font-num mt-2 text-7xl font-extrabold text-[var(--accent)]">{kpi}%</div>
+        <Stat label="שיתפו החודש" value={String(sharedNow.length)} />
+        <Stat label="הפסיקו לשתף" value={String(stopped.length)} hint="שיתפו בעבר, ולא ב-14 הימים האחרונים" />
+        <Stat label="הגיעו דרך קישור" value={String(fromLinks.length)} />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <StatTile label="שיתפו החודש" value={String(sharedNow.length)} />
-        <StatTile label="הפסיקו לשתף" value={String(stopped.length)} hint="שיתפו בעבר, ולא ב-14 הימים האחרונים" />
-        <StatTile label="הגיעו דרך קישור" value={String(fromLinks.length)} />
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-3">
-        <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">שיתפו החודש</h2>
-          {sharedNow.length === 0 && <p className="text-sm text-muted">אין שיתופים בחודש הזה.</p>}
-          {sharedNow.map((m) => (
-            <div key={m.id} className="flex justify-between rounded-2xl bg-surface px-4 py-3">
-              <span>{displayName(m)}</span>
-              <span className="text-sm text-muted">{formatDate(lastShareOf(m.id)!)}</span>
-            </div>
-          ))}
-        </section>
-
-        <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">הפסיקו לשתף</h2>
-          {stopped.length === 0 && <p className="text-sm text-muted">אין מתאמנים כאלה.</p>}
-          {stopped.map((m) => (
-            <div key={m.id} className="flex justify-between rounded-2xl bg-surface px-4 py-3">
-              <span>{displayName(m)}</span>
-              <span className="text-sm text-muted">שיתוף אחרון: {formatDate(lastShareEver(m.id)!)}</span>
-            </div>
-          ))}
-        </section>
-
-        <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">הגיעו דרך קישור</h2>
-          {fromLinks.length === 0 && <p className="text-sm text-muted">אין לידים בחודש הזה.</p>}
-          {fromLinks.map((l) => {
-            const ref = members.find((m) => m.id === l.referrerId)
-            return (
-              <div key={l.id} className="flex flex-col gap-1 rounded-2xl bg-surface px-4 py-3">
-                <div className="flex justify-between">
-                  <span className="font-bold">{l.name}</span>
-                  <span className="text-sm text-muted">{formatDate(l.date)}</span>
-                </div>
-                <span className="text-sm text-muted">הפנה: {ref ? displayName(ref) : 'לא ידוע'}</span>
+      <Section n={1} total={TOTAL_SECTIONS} title="הצעות לאישור">
+        {pendingOffers.length === 0 && <p className="text-[15px] text-chalk-dim">אין הצעות ממתינות.</p>}
+        {pendingOffers.map((o) => {
+          const m = members.find((x) => x.id === o.memberId)
+          return (
+            <div key={o.id} className="flex flex-col gap-3 border-b border-line py-4">
+              <div className="flex justify-between text-[13px] text-chalk-dim">
+                <span className="font-medium text-chalk">{OFFER_LABEL[o.type]}</span>
+                <span>{m ? displayName(m) : ''}</span>
               </div>
-            )
-          })}
-        </section>
-      </div>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold">בהפסקה</h2>
-        <p className="text-sm text-muted">לא נספרים ברשימת "הפסיקו לשתף".</p>
-        <div className="grid gap-3 md:grid-cols-3">
-          {members.filter(isOnBreak).map((m) => (
-            <div key={m.id} className="flex justify-between rounded-2xl bg-surface px-4 py-3">
-              <span>{displayName(m)}</span>
-              <span className="text-sm text-[var(--accent)]">{STATUS_LABEL[m.status!]}</span>
+              <p className="text-[16px] leading-relaxed text-chalk">{o.draft}</p>
+              <div className="flex gap-3">
+                <Button onClick={() => decide(o.id, 'approved')} className="min-h-[44px] px-4">
+                  אשר
+                </Button>
+                <Button variant="secondary" onClick={() => decide(o.id, 'skipped')} className="min-h-[44px] px-4">
+                  דלג
+                </Button>
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
+          )
+        })}
+        <p className="text-[13px] text-chalk-dim">אישור שומר את ההצעה כמאושרת בלבד. בגרסה זו ההודעה לא נשלחת.</p>
+      </Section>
 
-      <p className="text-xs text-muted">
-        נתוני הדמו בדויים. הנתונים נשמרים בדפדפן בלבד.
-      </p>
+      <Section n={2} total={TOTAL_SECTIONS} title="שיתפו החודש">
+        {sharedNow.length === 0 && <p className="text-[15px] text-chalk-dim">אין שיתופים בחודש הזה.</p>}
+        {sharedNow.map((m) => (
+          <Row key={m.id}>
+            <span>{displayName(m)}</span>
+            <span className="text-[13px] text-chalk-dim">{formatDate(lastShareOf(m.id)!)}</span>
+          </Row>
+        ))}
+      </Section>
+
+      <Section n={3} total={TOTAL_SECTIONS} title="הפסיקו לשתף">
+        {stopped.length === 0 && <p className="text-[15px] text-chalk-dim">אין מתאמנים כאלה.</p>}
+        {stopped.map((m) => (
+          <Row key={m.id}>
+            <span>{displayName(m)}</span>
+            <span className="text-[13px] text-chalk-dim">שיתוף אחרון: {formatDate(lastShareEver(m.id)!)}</span>
+          </Row>
+        ))}
+      </Section>
+
+      <Section n={4} total={TOTAL_SECTIONS} title="הגיעו דרך קישור">
+        {fromLinks.length === 0 && <p className="text-[15px] text-chalk-dim">אין לידים בחודש הזה.</p>}
+        {fromLinks.map((l) => {
+          const ref = members.find((m) => m.id === l.referrerId)
+          return (
+            <Row key={l.id}>
+              <span className="font-medium">{l.name}</span>
+              <span className="text-[13px] text-chalk-dim">
+                הפנה: {ref ? displayName(ref) : 'לא ידוע'} · {formatDate(l.date)}
+              </span>
+            </Row>
+          )
+        })}
+      </Section>
+
+      <Section n={5} total={TOTAL_SECTIONS} title="בהפסקה">
+        <p className="text-[13px] text-chalk-dim">לא נספרים ברשימת "הפסיקו לשתף".</p>
+        {onBreak.length === 0 && <p className="text-[15px] text-chalk-dim">אין מתאמנים בהפסקה.</p>}
+        {onBreak.map((m) => (
+          <Row key={m.id}>
+            <span>{displayName(m)}</span>
+            <span className="text-[13px] text-accent-text">{STATUS_LABEL[m.status!]}</span>
+          </Row>
+        ))}
+      </Section>
+
+      <p className="text-[13px] text-chalk-dim">נתוני הדמו בדויים. הנתונים נשמרים בדפדפן בלבד.</p>
     </div>
   )
 }
