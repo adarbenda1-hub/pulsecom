@@ -11,8 +11,10 @@ import { now } from '../lib/clock'
 import { buildDashboard } from '../lib/dashboard'
 import { displayName, formatDate } from '../lib/display'
 import { insightSentence, weekCounts } from '../lib/insight'
-import { getState, resolveOffer } from '../lib/store'
-import { LEAD_STAGE_LABEL, STATUS_LABEL, type OfferType } from '../lib/types'
+import { getState, resolveOffer, setLeadStage } from '../lib/store'
+import { checkInDraft, leadWelcomeDraft, shortThanksDraft } from '../lib/templates'
+import { LeadActions, MessageAction } from '../components/dash/Actions'
+import { STATUS_LABEL, type LeadStage, type OfferType } from '../lib/types'
 
 const OFFER_LABEL: Record<OfferType, string> = {
   praise: 'פרגון לחוזר',
@@ -78,6 +80,11 @@ export default function CoachDashboard() {
   const d = buildDashboard(state, month, nowMs)
   const insight = insightSentence(weekCounts(members, shares, leads, nowMs))
   const maxHeat = d.heatMax
+
+  function changeStage(id: string, stage: LeadStage) {
+    setLeadStage(id, stage)
+    setVersion((v) => v + 1)
+  }
 
   function decide(id: string, status: 'approved' | 'skipped') {
     resolveOffer(id, status)
@@ -165,7 +172,10 @@ export default function CoachDashboard() {
         {d.shared.map(({ member, lastShare }, i) => (
           <Row key={member.id} index={i}>
             <span className="flex items-center gap-3"><Avatar member={member} />{displayName(member)}</span>
-            <span className="text-[13px] text-chalk-dim">{formatDate(lastShare)}</span>
+            <span className="flex items-center gap-4">
+              <span className="text-[13px] text-chalk-dim">{formatDate(lastShare)}</span>
+              <MessageAction label="תודה" draft={shortThanksDraft(member.firstName)} sendLabel="פתחי בוואטסאפ" />
+            </span>
           </Row>
         ))}
       </Section>
@@ -175,7 +185,10 @@ export default function CoachDashboard() {
         {d.stopped.map(({ member, lastShare }, i) => (
           <Row key={member.id} index={i}>
             <span className="flex items-center gap-3"><Avatar member={member} />{displayName(member)}</span>
-            <span className="text-[13px] text-chalk-dim">שיתוף אחרון: {formatDate(lastShare)}</span>
+            <span className="flex items-center gap-4">
+              <span className="text-[13px] text-chalk-dim">שיתוף אחרון: {formatDate(lastShare)}</span>
+              <MessageAction label="שלחי הודעה" draft={checkInDraft(member.firstName)} />
+            </span>
           </Row>
         ))}
         {d.onBreak.length > 0 && (
@@ -195,10 +208,19 @@ export default function CoachDashboard() {
         {d.leads.length === 0 && <p className="text-[15px] text-chalk-dim">אין לידים בחודש הזה.</p>}
         {d.leads.map(({ lead, referrer }, i) => (
           <Row key={lead.id} index={i}>
-            <span className="font-medium">{lead.name}</span>
-            <span className="text-[13px] text-chalk-dim">
-              הפנה: {referrer ? displayName(referrer) : 'לא ידוע'} · {LEAD_STAGE_LABEL[lead.stage ?? 'new']} · {formatDate(lead.date)}
-            </span>
+            <div className="flex w-full flex-col gap-3">
+              <div className="flex items-baseline justify-between gap-4">
+                <span className="font-medium">{lead.name}</span>
+                <span className="text-[13px] text-chalk-dim">
+                  הפנה: {referrer ? displayName(referrer) : 'לא ידוע'} · {formatDate(lead.date)}
+                </span>
+              </div>
+              <LeadActions
+                lead={lead}
+                welcome={leadWelcomeDraft(lead.name.split(' ')[0], referrer ? referrer.firstName : 'חבר')}
+                onChange={(stage) => changeStage(lead.id, stage)}
+              />
+            </div>
           </Row>
         ))}
       </Section>
