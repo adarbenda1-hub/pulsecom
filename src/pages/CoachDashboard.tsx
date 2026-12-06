@@ -12,6 +12,7 @@ import {
   stoppedSharing,
 } from '../lib/metrics'
 import { getState, resolveOffer } from '../lib/store'
+import { insightSentence, weekCounts } from '../lib/insight'
 import { STATUS_LABEL, type OfferType } from '../lib/types'
 
 const OFFER_LABEL: Record<OfferType, string> = {
@@ -108,6 +109,9 @@ export default function CoachDashboard() {
           <div className="flex flex-col gap-2">
             <span className="text-[13px] tracking-[0.04em] text-chalk-dim">{studio.name} · לוח בקרה</span>
             <h1 className="font-title text-[56px] leading-[0.95] text-chalk">שיתוף בחודש הראשון</h1>
+            <p className="max-w-2xl text-[17px] text-chalk">
+              {insightSentence(weekCounts(members, shares, leads, now()))}
+            </p>
           </div>
           <label className="flex items-center gap-3 text-[13px] text-chalk-dim">
             חודש
