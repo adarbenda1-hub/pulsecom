@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useParams } from 'react-router-dom'
 import { CalendarCheck, Dumbbell, UserRound } from 'lucide-react'
 import { Button, Card, Corners, Field, WarnStripe } from '../components/ui'
 import studio from '../config/studio.json'
 import { displayName } from '../lib/display'
-import { addLead, getState } from '../lib/store'
+import { addLead, addVisit, getState } from '../lib/store'
 
 const PHONE = /^0\d{1,2}-?\d{3}-?\d{4}$/
 
@@ -26,6 +26,12 @@ export default function ReferralLanding() {
   const [phone, setPhone] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
+
+  // כל פתיחה של הקישור נרשמת ככניסה, כדי שהמשפך בלוח המאמן יהיה אמיתי
+  useEffect(() => {
+    if (referrer) addVisit(referrer.id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code])
 
   if (!referrer) {
     return (

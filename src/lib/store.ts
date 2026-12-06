@@ -1,16 +1,31 @@
-import { buildDemo } from '../data/demo'
+import { buildDemo, DEMO_DATA_VERSION } from '../data/demo'
 import { now } from './clock'
 import { praiseDraft } from './templates'
-import type { Lead, Member, MemberStatus, Offer, ShareEvent, Workout } from './types'
+import type { Lead, LeadStage, LinkVisit, Member, MemberStatus, Offer, ShareEvent, StoryTemplate, Workout } from './types'
 
 const KEY = 'pulsecom.v2'
 
 export type AppState = {
+  /** גרסת נתוני הדמו. אם הגרסה השמורה ישנה מהגרסה בקוד, הדמו נטען מחדש */
+  dataVersion: number
   members: Member[]
   workouts: Workout[]
   shares: ShareEvent[]
   leads: Lead[]
   offers: Offer[]
+  visits: LinkVisit[]
+}
+
+/** מפרש את הנתונים השמורים. מחזיר null אם צריך לטעון דמו מחדש (אין גרסה, או גרסה ישנה) */
+export function parseState(raw: string | null): AppState | null {
+  if (!raw) return null
+  try {
+    const s = JSON.parse(raw) as Partial<AppState>
+    if (!s.dataVersion || s.dataVersion < DEMO_DATA_VERSION) return null
+    return { offers: [], visits: [], ...s } as AppState
+  } catch {
+    return null
+  }
 }
 
 function seed(): AppState {
@@ -20,15 +35,7 @@ function seed(): AppState {
 }
 
 export function getState(): AppState {
-  const raw = localStorage.getItem(KEY)
-  if (!raw) return seed()
-  try {
-    const state = JSON.parse(raw) as AppState
-    state.offers ??= []
-    return state
-  } catch {
-    return seed()
-  }
+  return parseState(localStorage.getItem(KEY)) ?? seed()
 }
 
 function save(state: AppState) {
@@ -39,14 +46,27 @@ export function resetDemo(): AppState {
   return seed()
 }
 
-export function addShare(memberId: string, workoutId: string): AppState {
+export function addShare(
+  memberId: string,
+  workoutId: string,
+  opts: { template?: StoryTemplate; showName?: boolean } = {},
+): AppState {
   const state = getState()
   state.shares.push({
     id: `s${Date.now()}`,
     memberId,
     workoutId,
     date: new Date(now()).toISOString(),
+    template: opts.template,
+    showName: opts.showName,
   })
+  save(state)
+  return state
+}
+
+export function addVisit(referrerId: string): AppState {
+  const state = getState()
+  state.visits.push({ id: `v${Date.now()}`, referrerId, date: new Date(now()).toISOString() })
   save(state)
   return state
 }
@@ -59,7 +79,16 @@ export function addLead(referrerId: string, name: string, phone: string): AppSta
     phone,
     referrerId,
     date: new Date(now()).toISOString(),
+    stage: 'new',
   })
+  save(state)
+  return state
+}
+
+export function setLeadStage(leadId: string, stage: LeadStage): AppState {
+  const state = getState()
+  const l = state.leads.find((x) => x.id === leadId)
+  if (l) l.stage = stage
   save(state)
   return state
 }

@@ -1,6 +1,12 @@
 import { now } from '../lib/clock'
 import { personalDraft, praiseDraft, thanksDraft } from '../lib/templates'
-import type { Lead, Member, MemberStatus, Offer, ShareEvent, Workout } from '../lib/types'
+import type { Lead, LeadStage, LinkVisit, Member, MemberStatus, Offer, ShareEvent, StoryTemplate, Workout } from '../lib/types'
+
+/**
+ * גרסת נתוני הדמו. כשמעלים את המספר, כל דפדפן שפתח את האתר בגרסה ישנה
+ * יקבל את הדמו החדש בפתיחה הבאה (ונתוני הניסוי השמורים שלו יימחקו).
+ */
+export const DEMO_DATA_VERSION = 3
 
 const STATUS: Record<string, MemberStatus> = {
   m7: 'reserve',
@@ -42,11 +48,45 @@ const WORKOUTS = [
   { title: 'ריצה בטרקלין', metricLabel: 'מרחק', values: ['5.2 ק״מ', '7.8 ק״מ', '10.1 ק״מ'] },
 ]
 
+/** שעות שיעור אפשריות, עם משקל: רוב השיעורים בבוקר */
+const CLASS_HOURS = [6, 7, 8, 9, 12, 17, 18, 19, 20]
+const CLASS_WEIGHTS = [30, 28, 8, 4, 4, 8, 8, 6, 4]
+
+/** מקדם שבועי לשיתוף: שבוע 0 הוא השבוע הנוכחי. יש שבועות חזקים וחלשים */
+const WEEK_FACTOR = [0.9, 0.45, 0.8, 1, 0.35, 0.75, 0.6, 1]
+
+const TEMPLATES: StoryTemplate[] = ['board', 'plate', 'area']
+
 export const TODAY = now()
 
 const iso = (t: number) => new Date(t).toISOString()
 
-export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: ShareEvent[]; leads: Lead[]; offers: Offer[] } {
+function pickHour(): number {
+  const total = CLASS_WEIGHTS.reduce((a, b) => a + b, 0)
+  let r = rand() * total
+  for (let i = 0; i < CLASS_HOURS.length; i++) {
+    r -= CLASS_WEIGHTS[i]
+    if (r < 0) return CLASS_HOURS[i]
+  }
+  return CLASS_HOURS[0]
+}
+
+/** שיעור שהתקיים לפני `daysAgo` ימים בשעה `hour`. ביום הנוכחי לא עתידים: שיעור מאוחר נדחה לשש בבוקר */
+function classTime(daysAgo: number, hour: number): number {
+  const d = new Date(TODAY - daysAgo * DAY)
+  d.setHours(daysAgo === 0 && hour > 9 ? 6 : hour, 0, 0, 0)
+  return d.getTime()
+}
+
+export function buildDemo(): {
+  dataVersion: number
+  members: Member[]
+  workouts: Workout[]
+  shares: ShareEvent[]
+  leads: Lead[]
+  offers: Offer[]
+  visits: LinkVisit[]
+} {
   const members: Member[] = NAMES.map(([firstName, lastInitial], i) => ({
     id: `m${i + 1}`,
     firstName,
@@ -64,25 +104,36 @@ export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: S
 
   for (const m of members) {
     const count = 4 + Math.floor(rand() * 9)
-    const offsets = Array.from({ length: count }, () => Math.floor(rand() * 58)).sort((a, b) => b - a)
+    const offsets = Array.from({ length: count }, () => Math.floor(rand() * 56)).sort((a, b) => b - a)
     // האימון האחרון של כל מתאמן הוא בעשרת הימים האחרונים, כך שההפסקה נובעת משיתוף ולא מחוסר פעילות
     offsets[offsets.length - 1] = Math.floor(rand() * 10)
     offsets.forEach((daysAgo, j) => {
       const w = pick(WORKOUTS)
+      const hour = pickHour()
+      const when = classTime(daysAgo, hour)
       const wid = `w${m.id}-${j}`
-      const date = TODAY - daysAgo * DAY - 2 * 60 * 60 * 1000
       workouts.push({
         id: wid,
         memberId: m.id,
-        date: iso(date),
+        date: iso(when),
         title: w.title,
         metricLabel: w.metricLabel,
         metricValue: pick(w.values),
       })
-      if (sharer.has(m.id) && j >= count - 3 && (j === count - 1 || rand() < 0.7)) {
-        // שיתוף קרוב לתאריך האימון, באימונים האחרונים של המתאמן
+      const recentThree = j >= count - 3
+      const weekFactor = WEEK_FACTOR[Math.min(Math.floor(daysAgo / 7), WEEK_FACTOR.length - 1)]
+      // בשיעורי בוקר משתפים יותר, ובשבועות חלשים פחות
+      const chance = 0.7 * weekFactor * (hour <= 7 ? 1.2 : 0.6)
+      if (sharer.has(m.id) && recentThree && (j === count - 1 || rand() < chance)) {
         if (stopper.has(m.id) && daysAgo < 20) return
-        shares.push({ id: `s${shares.length + 1}`, memberId: m.id, workoutId: wid, date: iso(date + 30 * 60 * 1000) })
+        shares.push({
+          id: `s${shares.length + 1}`,
+          memberId: m.id,
+          workoutId: wid,
+          date: iso(when + 30 * 60 * 1000),
+          template: pick(TEMPLATES),
+          showName: m.showFullName,
+        })
       }
     })
     if (stopper.has(m.id)) {
@@ -100,13 +151,38 @@ export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: S
     ['רוני גבאי', '050-555-0163'],
     ['אלה פרץ', '053-555-0188'],
   ]
+  const leadStages: LeadStage[] = ['booked', 'new', 'signed', 'new', 'booked', 'new']
+  const leadDaysAgo = [2, 6, 13, 21, 35, 48]
   const leads: Lead[] = leadNames.map(([name, phone], i) => ({
     id: `l${i + 1}`,
     name,
     phone,
     referrerId: referrers[i % referrers.length].id,
-    date: iso(TODAY - (2 + i * 4) * DAY),
+    date: iso(TODAY - leadDaysAgo[i] * DAY),
+    stage: leadStages[i],
   }))
+
+  // כניסות לדף הנחיתה: שתי כניסות לפני כל ליד (אלה שהובילו אליו), ועוד כניסות שלא הפכו לליד
+  const visits: LinkVisit[] = []
+  for (const l of leads) {
+    for (const back of [1, 3]) {
+      visits.push({
+        id: `v${visits.length + 1}`,
+        referrerId: l.referrerId,
+        date: iso(Date.parse(l.date) - back * DAY - 2 * 60 * 60 * 1000),
+      })
+    }
+  }
+  for (const r of referrers) {
+    const extra = 1 + Math.floor(rand() * 4)
+    for (let k = 0; k < extra; k++) {
+      visits.push({
+        id: `v${visits.length + 1}`,
+        referrerId: r.id,
+        date: iso(TODAY - Math.floor(rand() * 56) * DAY - Math.floor(rand() * 10) * 3600 * 1000),
+      })
+    }
+  }
 
   // נועה (המתאמנת הראשית): 9 אימונים החודש, ו-3 מהם בשבוע האחרון, כדי שהמספרים במסך יתאימו לדמו
   const ME = 'm1'
@@ -117,7 +193,7 @@ export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: S
     return {
       id: `w${ME}-${k}`,
       memberId: ME,
-      date: iso(TODAY - d * DAY - 2 * 60 * 60 * 1000),
+      date: iso(classTime(d, 7)),
       title: meta.title,
       metricLabel: meta.metricLabel,
       metricValue: meta.values[k % meta.values.length],
@@ -126,28 +202,28 @@ export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: S
   for (let i = workouts.length - 1; i >= 0; i--) if (workouts[i].memberId === ME) workouts.splice(i, 1)
   for (let i = shares.length - 1; i >= 0; i--) if (shares[i].memberId === ME) shares.splice(i, 1)
   workouts.push(...mine)
-  shares.push({ id: 's-m1', memberId: ME, workoutId: mine[0].id, date: iso(TODAY - 1 * DAY) })
+  shares.push({ id: 's-m1', memberId: ME, workoutId: mine[0].id, date: iso(TODAY - 1 * DAY), template: 'board', showName: true })
 
   workouts.sort((a, b) => b.date.localeCompare(a.date))
 
   const offers: Offer[] = []
   const first = (id: string) => members.find((m) => m.id === id)!.firstName
-  const now = new Date().toISOString()
+  const stamp = iso(TODAY)
   // הצעות פרגון למי שחזר
   for (const m of members.filter((x) => x.status === 'returned')) {
-    offers.push({ id: `o${offers.length + 1}`, type: 'praise', memberId: m.id, status: 'pending', date: now,
+    offers.push({ id: `o${offers.length + 1}`, type: 'praise', memberId: m.id, status: 'pending', date: stamp,
       draft: praiseDraft(m.firstName, 3) })
   }
   // הודעה אישית למי שהפסיק לשתף
   for (const id of ['m5', 'm9', 'm21']) {
-    offers.push({ id: `o${offers.length + 1}`, type: 'personal', memberId: id, status: 'pending', date: now,
+    offers.push({ id: `o${offers.length + 1}`, type: 'personal', memberId: id, status: 'pending', date: stamp,
       draft: personalDraft(first(id)) })
   }
   // תודה למי שהביא ליד
   for (const l of leads.slice(0, 3)) {
     const ref = members.find((m) => m.id === l.referrerId)!
-    offers.push({ id: `o${offers.length + 1}`, type: 'thanks', memberId: ref.id, status: 'pending', date: now,
+    offers.push({ id: `o${offers.length + 1}`, type: 'thanks', memberId: ref.id, status: 'pending', date: stamp,
       draft: thanksDraft(ref.firstName, l.name.split(' ')[0]) })
   }
-  return { members, workouts, shares, leads, offers }
+  return { dataVersion: DEMO_DATA_VERSION, members, workouts, shares, leads, offers, visits }
 }

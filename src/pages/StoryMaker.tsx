@@ -52,13 +52,13 @@ export default function StoryMaker() {
     a.download = `pulsecom-${workout!.id}-${template}.png`
     a.click()
     URL.revokeObjectURL(url)
-    addShare(me.id, workout!.id)
+    addShare(me.id, workout!.id, { template, showName })
     setMessage('התמונה ירדה, והשיתוף נרשם.')
   }
 
   async function copyLink() {
     await navigator.clipboard.writeText(referralUrl(me.code))
-    addShare(me.id, workout!.id)
+    addShare(me.id, workout!.id, { template, showName })
     setMessage('הקישור הועתק, והשיתוף נרשם.')
   }
 
@@ -118,7 +118,7 @@ export default function StoryMaker() {
           <Button block onClick={download}>
             הורדה
           </Button>
-          <a href={whatsappUrl} target="_blank" rel="noreferrer" onClick={() => addShare(me.id, workout.id)} className={buttonClass('secondary', true)}>
+          <a href={whatsappUrl} target="_blank" rel="noreferrer" onClick={() => addShare(me.id, workout.id, { template, showName })} className={buttonClass('secondary', true)}>
             שתפי בוואטסאפ
           </a>
           <Button variant="secondary" block onClick={copyLink}>
