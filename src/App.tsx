@@ -1,5 +1,5 @@
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
-import Logo from './components/Logo'
+import { WordmarkPulse } from './components/LogoPulse'
 import studio from './config/studio.json'
 import { resetDemo } from './lib/store'
 import BrandPage from './pages/BrandPage'
@@ -19,7 +19,7 @@ export default function App() {
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4">
           <div className="flex items-baseline gap-3">
-            <Logo className="h-[44px] w-auto" />
+            <WordmarkPulse id="a" accent className="h-[44px] w-auto" />
             <span className="text-sm text-chalk-dim">{studio.name}</span>
           </div>
           <nav className="flex flex-wrap items-center gap-6">

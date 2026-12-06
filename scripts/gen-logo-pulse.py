@@ -228,3 +228,24 @@ ts = (
 with open(OUT, "w", encoding="utf-8") as fh:
     fh.write(ts)
 print("wrote", OUT, [v["id"] for v in variants])
+
+# favicon: קו הדופק (אייקון משותף) על ריבוע עגבנייה מעוגל, באותו כלל התאמה כמו IconPulse
+icon = variants[0]["icon"]
+ix, iy, iw, ih = icon["box"]
+TILE = 1600
+sc = min(0.78 * TILE / iw, 0.78 * TILE / ih)
+tx = (TILE - iw * sc) / 2 - ix * sc
+ty = (TILE - ih * sc) / 2 - iy * sc
+paths = "".join(
+    f'<path d="{p["d"]}" fill="none" stroke="#F4EDE0" stroke-width="{p["w"]}" '
+    f'stroke-linejoin="miter" stroke-miterlimit="30" stroke-linecap="butt"/>'
+    for p in icon["parts"]
+)
+svg = (
+    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {TILE} {TILE}">'
+    f'<rect width="{TILE}" height="{TILE}" rx="300" fill="#E8462B"/>'
+    f'<g transform="translate({tx:.1f} {ty:.1f}) scale({sc:.4f})">{paths}</g></svg>\n'
+)
+with open("public/favicon.svg", "w", encoding="utf-8") as fh:
+    fh.write(svg)
+print("wrote public/favicon.svg")
