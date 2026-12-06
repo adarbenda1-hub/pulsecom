@@ -136,38 +136,11 @@ export default function CoachDashboard() {
         </section>
       </div>
 
-      <Section n={1} total={TOTAL_SECTIONS} title="סטוריז שששותפו">
+      <Section n={1} total={TOTAL_SECTIONS} title="סטוריז ששותפו">
         <StoryGallery items={d.gallery} />
       </Section>
 
-      <Section n={2} total={TOTAL_SECTIONS} title="הצעות לאישור">
-        {d.pendingOffers.length === 0 && <p className="text-[15px] text-chalk-dim">אין הצעות ממתינות.</p>}
-        {d.pendingOffers.map(({ offer, member }) => (
-          <div key={offer.id} className="flex flex-col gap-3 border-b border-line py-4">
-            <div className="flex justify-between text-[13px] text-chalk-dim">
-              <span className="font-medium text-chalk">{OFFER_LABEL[offer.type]}</span>
-              <span>{member ? displayName(member) : ''}</span>
-            </div>
-            <p className="text-[16px] leading-relaxed text-chalk">{offer.draft}</p>
-            <div className="flex gap-3">
-              <Button onClick={() => decide(offer.id, 'approved')} className="min-h-[44px] px-4">
-                אשר
-              </Button>
-              <Button variant="secondary" onClick={() => decide(offer.id, 'skipped')} className="min-h-[44px] px-4">
-                דלג
-              </Button>
-            </div>
-          </div>
-        ))}
-        <p className="text-[13px] text-chalk-dim">אישור שומר את ההצעה כמאושרת בלבד. בגרסה זו ההודעה לא נשלחת.</p>
-      </Section>
-
-      <Section n={3} total={TOTAL_SECTIONS} title="מתי משתפים">
-        <p className="text-[14px] text-chalk-dim">שיתופים לפי יום ושעת שיעור בחודש הנבחר. הכתום כהה יותר ככל שיש יותר שיתופים.</p>
-        <Heatmap heat={d.heat} max={maxHeat} />
-      </Section>
-
-      <Section n={4} total={TOTAL_SECTIONS} title="שיתפו החודש">
+      <Section n={2} total={TOTAL_SECTIONS} title="שיתפו החודש">
         {d.shared.length === 0 && <p className="text-[15px] text-chalk-dim">אין שיתופים בחודש הזה.</p>}
         {d.shared.map(({ member, lastShare }, i) => (
           <Row key={member.id} index={i}>
@@ -180,7 +153,7 @@ export default function CoachDashboard() {
         ))}
       </Section>
 
-      <Section n={5} total={TOTAL_SECTIONS} title="הפסיקו לשתף">
+      <Section n={3} total={TOTAL_SECTIONS} title="הפסיקו לשתף">
         {d.stopped.length === 0 && <p className="text-[15px] text-chalk-dim">אין מתאמנים כאלה.</p>}
         {d.stopped.map(({ member, lastShare }, i) => (
           <Row key={member.id} index={i}>
@@ -204,7 +177,7 @@ export default function CoachDashboard() {
         )}
       </Section>
 
-      <Section n={6} total={TOTAL_SECTIONS} title="הגיעו דרך קישור">
+      <Section n={4} total={TOTAL_SECTIONS} title="הגיעו דרך קישור">
         {d.leads.length === 0 && <p className="text-[15px] text-chalk-dim">אין לידים בחודש הזה.</p>}
         {d.leads.map(({ lead, referrer }, i) => (
           <Row key={lead.id} index={i}>
@@ -223,6 +196,33 @@ export default function CoachDashboard() {
             </div>
           </Row>
         ))}
+      </Section>
+
+      <Section n={5} total={TOTAL_SECTIONS} title="מתי משתפים">
+        <p className="text-[14px] text-chalk-dim">שיתופים לפי יום ושעת שיעור בחודש הנבחר. הכתום כהה יותר ככל שיש יותר שיתופים.</p>
+        <Heatmap heat={d.heat} max={maxHeat} />
+      </Section>
+
+      <Section n={6} total={TOTAL_SECTIONS} title="הצעות לאישור">
+        {d.pendingOffers.length === 0 && <p className="text-[15px] text-chalk-dim">אין הצעות ממתינות.</p>}
+        {d.pendingOffers.map(({ offer, member }) => (
+          <div key={offer.id} className="flex flex-col gap-3 border-b border-line py-4">
+            <div className="flex justify-between text-[13px] text-chalk-dim">
+              <span className="font-medium text-chalk">{OFFER_LABEL[offer.type]}</span>
+              <span>{member ? displayName(member) : ''}</span>
+            </div>
+            <p className="text-[16px] leading-relaxed text-chalk">{offer.draft}</p>
+            <div className="flex gap-3">
+              <Button onClick={() => decide(offer.id, 'approved')} className="min-h-[44px] px-4">
+                אשר
+              </Button>
+              <Button variant="secondary" onClick={() => decide(offer.id, 'skipped')} className="min-h-[44px] px-4">
+                דלג
+              </Button>
+            </div>
+          </div>
+        ))}
+        <p className="text-[13px] text-chalk-dim">אישור שומר את ההצעה כמאושרת בלבד. בגרסה זו ההודעה לא נשלחת.</p>
       </Section>
 
       <p className="text-[13px] text-chalk-dim">נתוני הדמו בדויים. הנתונים נשמרים בדפדפן בלבד.</p>

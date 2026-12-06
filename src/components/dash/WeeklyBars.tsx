@@ -23,8 +23,9 @@ export default function WeeklyBars({ series, nowMs }: { series: number[]; nowMs:
   const ordered = series.map((v, idx) => ({ v, idx })).reverse()
 
   return (
-    <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label="שיתופים לפי שבוע, 8 שבועות אחרונים">
+    // במסכים צרים הגרף נגלל לצדדים, כדי שהתוויות יישארו קריאות
+    <div className="relative overflow-x-auto">
+      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full min-w-[560px] md:min-w-0" role="img" aria-label="שיתופים לפי שבוע, 8 שבועות אחרונים">
         {/* קווי רשת עדינים */}
         {[0.25, 0.5, 0.75].map((f) => (
           <line key={f} x1={0} x2={W} y1={PAD_TOP + innerH * f} y2={PAD_TOP + innerH * f} stroke="var(--line)" strokeWidth={1} />
