@@ -106,8 +106,8 @@ export async function renderStoryPng(data: StoryData): Promise<Blob> {
   const W = 1080
   const H = 1920
   await Promise.all([
-    document.fonts.load('700 96px Karantina'),
-    document.fonts.load('800 120px "Barlow Condensed"'),
+    document.fonts.load('400 96px "Suez One"'),
+    document.fonts.load('400 120px Bungee'),
     document.fonts.load('500 40px Rubik'),
     document.fonts.load('700 40px Rubik'),
   ])
@@ -151,12 +151,12 @@ export async function renderStoryPng(data: StoryData): Promise<Blob> {
     ctx.translate(W - 96, 760)
     ctx.rotate(-0.017)
     ctx.fillStyle = C.chalk
-    ctx.font = '700 150px Karantina'
+    ctx.font = '400 150px "Suez One"'
     ctx.fillText(data.title, 0, 0)
     ctx.restore()
     ctx.textAlign = 'right'
     ctx.fillStyle = C.accentText
-    ctx.font = '800 380px "Barlow Condensed"'
+    ctx.font = '400 380px Bungee'
     ctx.fillText(data.metricValue, W - 96, 1130)
     ctx.fillStyle = C.chalkDim
     ctx.font = '500 56px Rubik'
@@ -179,14 +179,14 @@ export async function renderStoryPng(data: StoryData): Promise<Blob> {
     ctx.stroke()
     ctx.textAlign = 'center'
     ctx.fillStyle = C.accentText
-    ctx.font = '800 220px "Barlow Condensed"'
+    ctx.font = '400 220px Bungee'
     ctx.fillText(data.metricValue, W / 2, 920)
     ctx.fillStyle = C.chalkDim
     ctx.font = '500 44px Rubik'
     ctx.fillText(data.metricLabel, W / 2, 1010)
     ctx.textAlign = 'center'
     ctx.fillStyle = C.chalk
-    ctx.font = '700 84px Karantina'
+    ctx.font = '400 84px "Suez One"'
     ctx.fillText(data.title, W / 2, 1300)
   }
 
@@ -199,10 +199,10 @@ export async function renderStoryPng(data: StoryData): Promise<Blob> {
     ctx.setLineDash([])
     ctx.textAlign = 'left'
     ctx.fillStyle = C.accentText
-    ctx.font = '800 300px "Barlow Condensed"'
+    ctx.font = '400 300px Bungee'
     ctx.fillText(data.metricValue, 96, 1480)
     ctx.fillStyle = C.chalk
-    ctx.font = '700 80px Karantina'
+    ctx.font = '400 80px "Suez One"'
     ctx.fillText(data.title, 96, 1380)
     ctx.fillStyle = C.chalkDim
     ctx.font = '500 48px Rubik'
@@ -212,7 +212,7 @@ export async function renderStoryPng(data: StoryData): Promise<Blob> {
   // כותרת ותחתית משותפות
   ctx.textAlign = 'right'
   ctx.fillStyle = C.chalk
-  ctx.font = '700 84px Karantina'
+  ctx.font = '400 84px "Suez One"'
   ctx.fillText(studio.logoText, W - 96, 150)
   ctx.textAlign = 'right'
   ctx.fillStyle = C.chalk
