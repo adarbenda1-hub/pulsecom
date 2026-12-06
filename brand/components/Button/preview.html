@@ -1,0 +1,43 @@
+<!-- @dsCard group="בסיס" height=300 subtitle="כפתורים ותגים" -->
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Rubik:wght@400;500;700&family=Shrikhand&family=Suez+One&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;direction:rtl}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.08;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+[data-theme=night] body::after{mix-blend-mode:screen;opacity:.06}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<style>
+.stage{padding:28px;display:grid;gap:22px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{font-family:var(--font-sticker);font-weight:700;font-size:18px;line-height:1;min-height:52px;padding:0 26px;border-radius:var(--radius-pill);border:2.5px solid var(--ink);box-shadow:var(--shadow-print);cursor:pointer;transition:transform .12s ease-out,box-shadow .12s ease-out;display:inline-flex;align-items:center;gap:8px}
+.btn:active,.btn.is-pressed{transform:translate(3px,3px);box-shadow:var(--shadow-press)}
+.btn:focus-visible{outline:3px solid var(--pool);outline-offset:3px}
+.primary{background:var(--tomato);color:var(--on-tomato)}
+.second{background:var(--card);color:var(--ink)}
+.sun{background:var(--marigold);color:#1d1916}
+.btn svg{width:20px;height:20px}
+.tag{font-family:var(--font-sticker);font-weight:600;font-size:14px;padding:5px 12px;border-radius:var(--radius-pill);border:2px solid var(--ink)}
+.t1{background:var(--paper)}
+.t2{background:var(--tomato);color:#1d1916}
+.t3{background:var(--marigold);color:#1d1916}
+.t4{background:var(--pool-deep);color:#f6eedf;border-color:var(--ink)}
+.cap{font-size:13px;color:var(--ink-soft)}
+</style>
+<div class="stage">
+ <div class="row">
+  <button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h4l2 3 3-9 2 6h5"/></svg>צור סטורי</button>
+  <button class="btn sun">שתפי בוואטסאפ</button>
+  <button class="btn second">העתקת קישור</button>
+  <button class="btn primary is-pressed">לחוץ</button>
+ </div>
+ <div class="row">
+  <span class="tag t1">שיתף/ה</span><span class="tag t2">הפסיק/ה לשתף</span><span class="tag t3">במילואים</span><span class="tag t4">הגיע/ה מקישור</span>
+ </div>
+ <div class="cap">כפתור נלחץ: זז 3 פיקסלים והצל מתכווץ. פוקוס: טבעת טורקיז.</div>
+</div>
+
+</body></html>
