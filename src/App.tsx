@@ -1,6 +1,8 @@
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import Logo from './components/Logo'
 import studio from './config/studio.json'
 import { resetDemo } from './lib/store'
+import BrandPage from './pages/BrandPage'
 import CoachDashboard from './pages/CoachDashboard'
 import MemberWorkout from './pages/MemberWorkout'
 import ReferralLanding from './pages/ReferralLanding'
@@ -13,11 +15,11 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
 
 export default function App() {
   return (
-    <div className="concrete min-h-screen bg-bg text-chalk">
+    <div className="paper-grain min-h-screen bg-paper text-ink">
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4">
           <div className="flex items-baseline gap-3">
-            <span className="font-title text-[34px] text-chalk">PulseCom</span>
+            <Logo className="h-[44px] w-auto" />
             <span className="text-sm text-chalk-dim">{studio.name}</span>
           </div>
           <nav className="flex flex-wrap items-center gap-6">
@@ -50,6 +52,7 @@ export default function App() {
           <Route path="/member/story/:workoutId" element={<StoryMaker />} />
           <Route path="/r/:code" element={<ReferralLanding />} />
           <Route path="/coach" element={<CoachDashboard />} />
+          <Route path="/logo" element={<BrandPage />} />
           <Route path="*" element={<Navigate to="/member" replace />} />
         </Routes>
       </main>

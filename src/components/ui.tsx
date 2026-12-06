@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import type { MemberStatus } from '../lib/types'
 
 const BUTTON_BASE =
-  'inline-flex min-h-[56px] items-center justify-center rounded-[2px] px-5 text-[17px] font-bold select-none active:translate-y-px active:brightness-[0.92] disabled:opacity-50'
+  'inline-flex min-h-[56px] items-center justify-center rounded-[2px] px-5 text-[19px] font-bold select-none active:translate-y-px active:brightness-[0.92] disabled:opacity-50'
 
 export function buttonClass(variant: 'primary' | 'secondary' = 'primary', block = false): string {
   const v =
