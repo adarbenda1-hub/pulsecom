@@ -1,7 +1,7 @@
-import { VARIANTS, type Part } from './logoV3Data'
+import { VARIANTS, type Part } from './logoPulseData'
 
 export type VariantId = 'a' | 'b' | 'c'
-/** ink: אותיות כהות על נייר. paper: אותיות בהירות על רקע כהה או תמונה */
+/** ink: אותיות כהות על נייר. paper: אותיות בהירות על כהה או תמונה */
 export type Tone = 'ink' | 'paper'
 
 function colorOf(role: Part['role'], tone: Tone, accent: boolean): string {
@@ -34,8 +34,8 @@ function Parts({ parts, tone, accent }: { parts: Part[]; tone: Tone; accent: boo
   )
 }
 
-/** המילה המלאה של גרסה אחת. accent=true מצבע את הקו/הפעימה בעגבנייה */
-export function WordmarkV3({
+/** הלוגו של גרסה אחת. accent=true מצבע את הדופק בעגבנייה */
+export function WordmarkPulse({
   id,
   tone = 'ink',
   accent = true,
@@ -55,12 +55,12 @@ export function WordmarkV3({
   )
 }
 
-/** אייקון: רק הפעימה (א), ה-L (ב) או הסימן (ג), בנייר על ריבוע עגבנייה מעוגל */
-export function IconV3({ id, className = '' }: { id: VariantId; className?: string }) {
+/** אייקון משותף: קו הדופק על ריבוע עגבנייה מעוגל, כמעט מקצה לקצה */
+export function IconPulse({ id = 'a', className = '' }: { id?: VariantId; className?: string }) {
   const v = VARIANTS.find((x) => x.id === id)!
   const T = 1600
   const [x, y, w, h] = v.icon.box
-  const s = (0.7 * T) / Math.max(w, h)
+  const s = Math.min((0.78 * T) / w, (0.78 * T) / h)
   const tx = (T - w * s) / 2 - x * s
   const ty = (T - h * s) / 2 - y * s
   return (

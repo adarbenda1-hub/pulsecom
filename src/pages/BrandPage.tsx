@@ -1,33 +1,33 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { IconV3, WordmarkV3, type VariantId } from '../components/LogoV3'
+import { IconPulse, WordmarkPulse, type VariantId } from '../components/LogoPulse'
 import { backgroundUrl } from '../lib/backgrounds'
 
 const VARIANTS: Array<{ id: VariantId; title: string; note: string }> = [
   {
     id: 'a',
-    title: 'א. ה-l היא הפעימה',
-    note: 'קו אמצע דק נכנס משמאל. ה-l היא הקפיצה של הפעימה. הפעימה בעגבנייה, האותיות בדיו.',
+    title: 'א. דופק + com',
+    note: 'קו ישר קצר, פעימה אחת, וקו ישר שנגמר לפני ה-c. הפעימה בעגבנייה, ה-com בדיו.',
   },
   {
     id: 'b',
-    title: 'ב. L בקו אחד, דק',
-    note: 'ה-l כקו רציף אחד: גזע, רגל, פעימה קטנה וחדה, וחזרה לקו שנגמר לפני ה-s.',
+    title: 'ב. הקו הופך ל-c (מועדפת)',
+    note: 'אותו קו, בלי הרמת עט: אחרי הפעימה הוא מתעגל לתוך ה-c, וה-c היא סוף הקו. אחריה om.',
   },
   {
     id: 'c',
-    title: 'ג. מילה נקייה וסימן',
-    note: 'pulsecom רגילה, ולפניה סימן נפרד: פעימה אחת בקו דק בתוך עיגול דק.',
+    title: 'ג. דופק + "קום"',
+    note: 'אותו דופק, ואחריו "קום" בפונט דק. הקו מגיע מימין ונגמר לפני ה-ק.',
   },
 ]
 
-/** עמוד בחירת לוגו: שלוש גרסאות, כל אחת בנייר, בכהה, מעל תמונה, ובגדלי אייקון */
+/** עמוד בחירת לוגו: שלוש גרסאות, כל אחת בנייר, בכהה, מעל תמונה ו-32px */
 export default function BrandPage() {
   return (
     <div className="flex flex-col gap-16">
       <div className="flex flex-col gap-3">
         <h1 className="font-title text-[44px] leading-[1.05] text-ink">הלוגו</h1>
         <p className="max-w-2xl text-[15px] text-ink-soft">
-          שלוש גרסאות בפונט Outfit במשקל 300, באותיות קטנות. כל הקווים בעובי גזע האותיות, עם פינות חדות.
+          הדופק מחליף את המילה pulse. פונט Outfit ו-Rubik במשקל 300. כל הקווים בעובי גזע האותיות.
         </p>
       </div>
 
@@ -39,32 +39,28 @@ export default function BrandPage() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <Card label="על נייר, הפעימה בעגבנייה">
-              <WordmarkV3 id={id} accent className="h-auto w-full max-w-[600px]" />
-            </Card>
-            <Card label="על נייר, הכול בדיו">
-              <WordmarkV3 id={id} accent={false} className="h-auto w-full max-w-[600px]" />
+            <Card label="על נייר">
+              <WordmarkPulse id={id} accent className="h-auto w-full max-w-[600px]" />
             </Card>
             <Card label="על כהה" dark>
-              <WordmarkV3 id={id} tone="paper" accent className="h-auto w-full max-w-[600px]" />
+              <WordmarkPulse id={id} tone="paper" accent className="h-auto w-full max-w-[600px]" />
             </Card>
             <Card
               label="לבן מעל תמונה"
               style={{ backgroundImage: `linear-gradient(rgba(27,28,30,0.6), rgba(27,28,30,0.6)), url("${backgroundUrl('concrete')}")`, backgroundSize: 'cover' }}
             >
-              <WordmarkV3 id={id} tone="paper" accent={false} className="h-auto w-full max-w-[600px]" />
+              <WordmarkPulse id={id} tone="paper" accent className="h-auto w-full max-w-[600px]" />
+            </Card>
+            <Card label="32px גובה, על נייר">
+              <WordmarkPulse id={id} accent className="h-[32px] w-auto" />
             </Card>
           </div>
 
           <div className="flex flex-wrap items-end gap-10 border border-line bg-paper-2 p-8">
-            <IconV3 id={id} className="h-[160px] w-[160px]" />
-            <IconV3 id={id} className="h-[64px] w-[64px]" />
-            <IconV3 id={id} className="h-[32px] w-[32px]" />
-            <span className="text-[13px] text-ink-soft">אייקון: 160px, 64px, 32px</span>
-            <div className="ms-auto flex items-center gap-4">
-              <WordmarkV3 id={id} accent className="h-[32px] w-auto" />
-              <span className="text-[13px] text-ink-soft">32px גובה</span>
-            </div>
+            <IconPulse id={id} className="h-[160px] w-[160px]" />
+            <IconPulse id={id} className="h-[64px] w-[64px]" />
+            <IconPulse id={id} className="h-[32px] w-[32px]" />
+            <span className="text-[13px] text-ink-soft">אייקון משותף: 160px, 64px, 32px</span>
           </div>
         </section>
       ))}
@@ -85,9 +81,7 @@ function Card({
 }) {
   return (
     <div
-      className={`flex min-h-[260px] flex-col justify-between gap-6 border border-line p-6 ${
-        dark ? 'bg-ink' : 'bg-paper-2'
-      }`}
+      className={`flex min-h-[220px] flex-col justify-between gap-6 border border-line p-6 ${dark ? 'bg-ink' : 'bg-paper-2'}`}
       style={style}
     >
       <span className={`text-[13px] ${dark ? 'text-paper/70' : 'text-ink-soft'}`}>{label}</span>
