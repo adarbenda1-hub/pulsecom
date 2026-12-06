@@ -1,18 +1,17 @@
 import studio from '../config/studio.json'
-import { getTheme, THEMES, type ThemeId } from '../lib/themes'
+import { readableOn } from '../lib/color'
+import { Corners, WarnStripe } from './ui'
 
-export type Template = 'graphite' | 'accent' | 'chalk' | 'theme'
+export type Template = 'board' | 'plate' | 'area'
 
 export const TEMPLATES: Array<{ id: Template; label: string }> = [
-  { id: 'theme', label: 'לפי הערכה' },
-  { id: 'graphite', label: 'גרפיט' },
-  { id: 'accent', label: 'הדגשה' },
-  { id: 'chalk', label: 'גיר' },
+  { id: 'board', label: 'לוח' },
+  { id: 'plate', label: 'פלטה' },
+  { id: 'area', label: 'שטח' },
 ]
 
 export type StoryData = {
   template: Template
-  themeId?: ThemeId
   title: string
   metricLabel: string
   metricValue: string
@@ -21,127 +20,203 @@ export type StoryData = {
   bgImage?: string
 }
 
-type Palette = { bg: string; fg: string; sub: string; value: string; font: string; border: boolean }
-
-const ACCENT = studio.accent
-
-/** צבעי הכרטיס: לפי תבנית קבועה, או לפי הערכה כשהתבנית היא "לפי הערכה" */
-export function paletteFor(template: Template, themeId: ThemeId = getTheme()): Palette {
-  if (template !== 'theme') {
-    const fixed: Record<Exclude<Template, 'theme'>, Palette> = {
-      graphite: { bg: '#0d0e0d', fg: '#f1eee6', sub: 'rgba(241,238,230,0.6)', value: ACCENT, font: "'Assistant'", border: false },
-      accent: { bg: ACCENT, fg: '#0d0e0d', sub: 'rgba(13,14,13,0.65)', value: '#0d0e0d', font: "'Assistant'", border: false },
-      chalk: { bg: '#f1eee6', fg: '#0d0e0d', sub: 'rgba(13,14,13,0.6)', value: '#0d0e0d', font: "'Assistant'", border: false },
-    }
-    return fixed[template]
-  }
-  const t = THEMES.find((x) => x.id === themeId) ?? THEMES[0]
-  const v = (k: string) => {
-    const raw = t.tokens[k]
-    return raw === 'var(--accent)' ? ACCENT : raw
-  }
-  return {
-    bg: v('--story-bg'),
-    fg: v('--story-fg'),
-    sub: v('--story-sub'),
-    value: v('--story-value'),
-    font: v('--font-num'),
-    border: themeId === 'paper',
-  }
+/** צבעי הטוקנים, כערכים לציור ה-PNG (הקומפוננטה עצמה משתמשת במשתני ה-CSS) */
+export const COLORS = {
+  bg: '#1B1C1E',
+  surface: '#242629',
+  surface2: '#2E3034',
+  line: '#3A3D42',
+  chalk: '#EEEBE5',
+  chalkDim: '#9C9A94',
+  accent: studio.accent,
+  accentText: readableOn(studio.accent, '#1B1C1E'),
+  accentInk: '#1B1C1E',
 }
 
 /** כרטיס הסטורי על המסך: יחס 9:16 */
 export default function StoryCard(props: StoryData) {
-  const p = paletteFor(props.template, props.themeId)
-  const radius = props.themeId === 'warm' ? 28 : props.themeId === 'industrial' ? 4 : props.themeId === 'paper' ? 0 : 16
+  const { template, title, metricLabel, metricValue, name, date, bgImage } = props
   return (
-    <div
-      className="relative flex aspect-[9/16] w-[270px] flex-col justify-between overflow-hidden p-6"
-      style={{
-        background: props.bgImage ? `center / cover url(${props.bgImage})` : p.bg,
-        color: p.fg,
-        borderRadius: radius,
-        border: p.border ? `1px solid ${p.fg}` : undefined,
-      }}
-    >
-      {props.bgImage && <div className="absolute inset-0 bg-black/55" />}
-      <div className="relative flex items-center justify-between">
-        <span className="text-lg font-extrabold tracking-tight">{studio.logoText}</span>
-        <span className="text-xs" style={{ color: p.sub }}>
-          {studio.city}
-        </span>
+    <div className="relative flex aspect-[9/16] w-[270px] flex-col overflow-hidden rounded-[2px] border border-line bg-bg text-chalk">
+      {template === 'area' && bgImage && (
+        <div
+          className="absolute inset-0"
+          style={{ backgroundImage: `url(${bgImage})`, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'grayscale(1) contrast(1.2)' }}
+        />
+      )}
+      {template === 'area' && <div className="absolute inset-0 bg-bg/40" />}
+
+      {template === 'board' && <WarnStripe className="absolute inset-x-0 top-0" />}
+
+      <div className="relative z-[1] flex items-center justify-between p-5">
+        <span className="font-title text-[26px]">{studio.logoText}</span>
+        <span className="text-[12px] text-chalk-dim">{studio.city}</span>
       </div>
 
-      <div className="relative flex flex-col gap-3">
-        <span className="text-sm font-semibold" style={{ color: p.sub }}>
-          {props.title}
-        </span>
-        <span className="text-[68px] font-extrabold leading-none" style={{ color: p.value, fontFamily: p.font }}>
-          {props.metricValue}
-        </span>
-        <span className="text-base font-semibold" style={{ color: p.sub }}>
-          {props.metricLabel}
-        </span>
-      </div>
+      {template === 'board' && (
+        <div className="relative z-[1] flex flex-1 flex-col justify-center gap-3 px-5">
+          <span className="font-title -rotate-1 text-[44px] text-chalk">{title}</span>
+          <span className="font-num text-[124px] text-accent-text">{metricValue}</span>
+          <span className="text-[16px] text-chalk-dim">{metricLabel}</span>
+        </div>
+      )}
 
-      <div className="relative flex items-end justify-between text-sm">
-        <span className="font-bold">{props.name}</span>
-        <span style={{ color: p.sub }}>{props.date}</span>
+      {template === 'plate' && (
+        <div className="relative z-[1] flex flex-1 flex-col items-center justify-center gap-4 px-5">
+          <span className="font-title text-[30px] text-chalk">{title}</span>
+          <div className="flex h-[220px] w-[220px] items-center justify-center rounded-full border-[14px] border-surface-2 bg-surface">
+            <div className="flex h-[168px] w-[168px] flex-col items-center justify-center rounded-full border-2 border-accent">
+              <span className="font-num text-[68px] text-accent-text">{metricValue}</span>
+              <span className="text-[12px] text-chalk-dim">{metricLabel}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {template === 'area' && (
+        <div className="relative z-[1] flex flex-1 flex-col justify-end gap-6 px-5 pb-5">
+          <span className="font-title text-[30px] text-chalk">{title}</span>
+          <Corners className="self-start px-4 py-2">
+            <span className="font-num text-[84px] text-accent-text">{metricValue}</span>
+          </Corners>
+          <span className="text-[14px] text-chalk-dim">{metricLabel}</span>
+        </div>
+      )}
+
+      <div className="relative z-[1] flex items-end justify-between p-5 text-sm">
+        <span className="font-medium text-chalk">{name}</span>
+        <span className="text-chalk-dim">{date}</span>
       </div>
     </div>
   )
 }
 
-/** מייצר תמונת PNG בגודל סטורי (1080×1920) כדי להוריד או לשתף */
+function coverDraw(ctx: CanvasRenderingContext2D, img: HTMLImageElement, W: number, H: number) {
+  const scale = Math.max(W / img.width, H / img.height)
+  const w = img.width * scale
+  const h = img.height * scale
+  ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h)
+}
+
+/** מייצר PNG בגודל סטורי (1080×1920) לפי התבנית, כדי להוריד או לשתף */
 export async function renderStoryPng(data: StoryData): Promise<Blob> {
   const W = 1080
   const H = 1920
+  await Promise.all([
+    document.fonts.load('700 96px Karantina'),
+    document.fonts.load('800 120px "Barlow Condensed"'),
+    document.fonts.load('500 40px Rubik'),
+    document.fonts.load('700 40px Rubik'),
+  ])
+
   const canvas = document.createElement('canvas')
   canvas.width = W
   canvas.height = H
   const ctx = canvas.getContext('2d')!
-  const p = paletteFor(data.template, data.themeId)
+  const C = COLORS
 
-  await document.fonts.load('800 120px Assistant')
-
-  ctx.fillStyle = p.bg
+  ctx.fillStyle = C.bg
   ctx.fillRect(0, 0, W, H)
 
-  if (data.bgImage) {
+  if (data.template === 'area' && data.bgImage) {
     const img = new Image()
     img.src = data.bgImage
     await img.decode()
-    const scale = Math.max(W / img.width, H / img.height)
-    const w = img.width * scale
-    const h = img.height * scale
-    ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h)
-    ctx.fillStyle = 'rgba(0,0,0,0.55)'
+    ctx.filter = 'grayscale(1) contrast(1.2)'
+    coverDraw(ctx, img, W, H)
+    ctx.filter = 'none'
+    ctx.fillStyle = 'rgba(27,28,30,0.4)'
     ctx.fillRect(0, 0, W, H)
   }
 
   ctx.direction = 'rtl'
+
+  if (data.template === 'board') {
+    // פס אזהרה בראש: פסים אלכסוניים בכתום על בטון
+    ctx.fillStyle = C.accent
+    ctx.fillRect(0, 0, W, 24)
+    ctx.strokeStyle = C.bg
+    ctx.lineWidth = 8
+    for (let x = -24; x < W; x += 32) {
+      ctx.beginPath()
+      ctx.moveTo(x, 24)
+      ctx.lineTo(x + 24, 0)
+      ctx.stroke()
+    }
+    ctx.save()
+    ctx.textAlign = 'right'
+    ctx.translate(W - 96, 760)
+    ctx.rotate(-0.017)
+    ctx.fillStyle = C.chalk
+    ctx.font = '700 150px Karantina'
+    ctx.fillText(data.title, 0, 0)
+    ctx.restore()
+    ctx.textAlign = 'right'
+    ctx.fillStyle = C.accentText
+    ctx.font = '800 380px "Barlow Condensed"'
+    ctx.fillText(data.metricValue, W - 96, 1130)
+    ctx.fillStyle = C.chalkDim
+    ctx.font = '500 56px Rubik'
+    ctx.fillText(data.metricLabel, W - 96, 1230)
+  }
+
+  if (data.template === 'plate') {
+    ctx.beginPath()
+    ctx.arc(W / 2, 860, 330, 0, Math.PI * 2)
+    ctx.fillStyle = C.surface2
+    ctx.fill()
+    ctx.beginPath()
+    ctx.arc(W / 2, 860, 260, 0, Math.PI * 2)
+    ctx.fillStyle = C.surface
+    ctx.fill()
+    ctx.beginPath()
+    ctx.arc(W / 2, 860, 200, 0, Math.PI * 2)
+    ctx.strokeStyle = C.accent
+    ctx.lineWidth = 6
+    ctx.stroke()
+    ctx.textAlign = 'center'
+    ctx.fillStyle = C.accentText
+    ctx.font = '800 220px "Barlow Condensed"'
+    ctx.fillText(data.metricValue, W / 2, 920)
+    ctx.fillStyle = C.chalkDim
+    ctx.font = '500 44px Rubik'
+    ctx.fillText(data.metricLabel, W / 2, 1010)
+    ctx.textAlign = 'center'
+    ctx.fillStyle = C.chalk
+    ctx.font = '700 84px Karantina'
+    ctx.fillText(data.title, W / 2, 1300)
+  }
+
+  if (data.template === 'area') {
+    // מסגרת סימון רצפה בכתום, והנתון בפינה
+    ctx.setLineDash([28, 18])
+    ctx.strokeStyle = C.accent
+    ctx.lineWidth = 6
+    ctx.strokeRect(40, 40, W - 80, H - 80)
+    ctx.setLineDash([])
+    ctx.textAlign = 'left'
+    ctx.fillStyle = C.accentText
+    ctx.font = '800 300px "Barlow Condensed"'
+    ctx.fillText(data.metricValue, 96, 1480)
+    ctx.fillStyle = C.chalk
+    ctx.font = '700 80px Karantina'
+    ctx.fillText(data.title, 96, 1380)
+    ctx.fillStyle = C.chalkDim
+    ctx.font = '500 48px Rubik'
+    ctx.fillText(data.metricLabel, 96, 1560)
+  }
+
+  // כותרת ותחתית משותפות
   ctx.textAlign = 'right'
-  ctx.fillStyle = p.fg
-  ctx.font = '800 72px Assistant'
+  ctx.fillStyle = C.chalk
+  ctx.font = '700 84px Karantina'
   ctx.fillText(studio.logoText, W - 96, 150)
-
-  ctx.font = '600 56px Assistant'
-  ctx.fillStyle = p.sub
-  ctx.fillText(data.title, W - 96, 1000)
-
-  ctx.fillStyle = p.value
-  ctx.font = `800 300px ${p.font.replace(/'/g, '')}`
-  ctx.fillText(data.metricValue, W - 96, 1250)
-
-  ctx.fillStyle = p.sub
-  ctx.font = '600 60px Assistant'
-  ctx.fillText(data.metricLabel, W - 96, 1340)
-
-  ctx.fillStyle = p.fg
-  ctx.font = '700 60px Assistant'
+  ctx.textAlign = 'right'
+  ctx.fillStyle = C.chalk
+  ctx.font = '700 60px Rubik'
   ctx.fillText(data.name, W - 96, H - 150)
-  ctx.fillStyle = p.sub
-  ctx.font = '500 48px Assistant'
+  ctx.fillStyle = C.chalkDim
+  ctx.font = '500 46px Rubik'
   ctx.fillText(data.date, W - 96, H - 80)
 
   return new Promise((resolve, reject) =>
