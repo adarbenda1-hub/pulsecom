@@ -1,4 +1,13 @@
-import type { Lead, Member, ShareEvent, Workout } from '../lib/types'
+import { now } from '../lib/clock'
+import { personalDraft, praiseDraft, thanksDraft } from '../lib/templates'
+import type { Lead, Member, MemberStatus, Offer, ShareEvent, Workout } from '../lib/types'
+
+const STATUS: Record<string, MemberStatus> = {
+  m7: 'reserve',
+  m16: 'reserve',
+  m12: 'injured',
+  m14: 'returned',
+}
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -33,15 +42,11 @@ const WORKOUTS = [
   { title: 'ריצה בטרקלין', metricLabel: 'מרחק', values: ['5.2 ק״מ', '7.8 ק״מ', '10.1 ק״מ'] },
 ]
 
-export const TODAY = (() => {
-  const d = new Date()
-  d.setHours(9, 0, 0, 0)
-  return d.getTime()
-})()
+export const TODAY = now()
 
 const iso = (t: number) => new Date(t).toISOString()
 
-export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: ShareEvent[]; leads: Lead[] } {
+export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: ShareEvent[]; leads: Lead[]; offers: Offer[] } {
   const members: Member[] = NAMES.map(([firstName, lastInitial], i) => ({
     id: `m${i + 1}`,
     firstName,
@@ -49,6 +54,7 @@ export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: S
     nickname: firstName,
     code: `${firstName.slice(0, 2)}${i + 11}`.replace(/\s/g, ''),
     showFullName: i % 3 !== 0,
+    status: STATUS[`m${i + 1}`],
   }))
 
   const workouts: Workout[] = []
@@ -102,6 +108,46 @@ export function buildDemo(): { members: Member[]; workouts: Workout[]; shares: S
     date: iso(TODAY - (2 + i * 4) * DAY),
   }))
 
+  // נועה (המתאמנת הראשית): 9 אימונים החודש, ו-3 מהם בשבוע האחרון, כדי שהמספרים במסך יתאימו לדמו
+  const ME = 'm1'
+  const myTitles = ['WOD של הבוקר', 'סימולציית HYROX', 'קרוספיט: כוח', 'פילאטיס על רפורמר', 'WOD של הבוקר', 'קרוספיט: כוח', 'WOD של הבוקר', 'פילאטיס על רפורמר', 'סימולציית HYROX']
+  const myOffsets = [1, 2, 4, 8, 9, 10, 12, 14, 16]
+  const mine: Workout[] = myOffsets.map((d, k) => {
+    const meta = WORKOUTS.find((w) => w.title === myTitles[k])!
+    return {
+      id: `w${ME}-${k}`,
+      memberId: ME,
+      date: iso(TODAY - d * DAY - 2 * 60 * 60 * 1000),
+      title: meta.title,
+      metricLabel: meta.metricLabel,
+      metricValue: meta.values[k % meta.values.length],
+    }
+  })
+  for (let i = workouts.length - 1; i >= 0; i--) if (workouts[i].memberId === ME) workouts.splice(i, 1)
+  for (let i = shares.length - 1; i >= 0; i--) if (shares[i].memberId === ME) shares.splice(i, 1)
+  workouts.push(...mine)
+  shares.push({ id: 's-m1', memberId: ME, workoutId: mine[0].id, date: iso(TODAY - 1 * DAY) })
+
   workouts.sort((a, b) => b.date.localeCompare(a.date))
-  return { members, workouts, shares, leads }
+
+  const offers: Offer[] = []
+  const first = (id: string) => members.find((m) => m.id === id)!.firstName
+  const now = new Date().toISOString()
+  // הצעות פרגון למי שחזר
+  for (const m of members.filter((x) => x.status === 'returned')) {
+    offers.push({ id: `o${offers.length + 1}`, type: 'praise', memberId: m.id, status: 'pending', date: now,
+      draft: praiseDraft(m.firstName, 3) })
+  }
+  // הודעה אישית למי שהפסיק לשתף
+  for (const id of ['m5', 'm9', 'm21']) {
+    offers.push({ id: `o${offers.length + 1}`, type: 'personal', memberId: id, status: 'pending', date: now,
+      draft: personalDraft(first(id)) })
+  }
+  // תודה למי שהביא ליד
+  for (const l of leads.slice(0, 3)) {
+    const ref = members.find((m) => m.id === l.referrerId)!
+    offers.push({ id: `o${offers.length + 1}`, type: 'thanks', memberId: ref.id, status: 'pending', date: now,
+      draft: thanksDraft(ref.firstName, l.name.split(' ')[0]) })
+  }
+  return { members, workouts, shares, leads, offers }
 }

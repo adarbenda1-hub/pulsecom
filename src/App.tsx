@@ -6,30 +6,25 @@ import MemberWorkout from './pages/MemberWorkout'
 import ReferralLanding from './pages/ReferralLanding'
 import StoryMaker from './pages/StoryMaker'
 
+const navClass = ({ isActive }: { isActive: boolean }) =>
+  `inline-flex min-h-[44px] items-center border-b-2 px-1 text-[15px] font-medium ${
+    isActive ? 'border-accent text-chalk' : 'border-transparent text-chalk-dim hover:text-chalk'
+  }`
+
 export default function App() {
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-white/10">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
+    <div className="concrete min-h-screen bg-bg text-chalk">
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4">
           <div className="flex items-baseline gap-3">
-            <span className="text-xl font-extrabold tracking-tight">PulseCom</span>
-            <span className="text-sm text-white/50">{studio.name}</span>
+            <span className="font-title text-[34px] text-chalk">PulseCom</span>
+            <span className="text-sm text-chalk-dim">{studio.name}</span>
           </div>
-          <nav className="flex items-center gap-2 text-sm">
-            <NavLink
-              to="/member"
-              className={({ isActive }) =>
-                `rounded-full px-4 py-2 ${isActive ? 'bg-[var(--accent)] font-bold text-black' : 'text-white/70 hover:text-white'}`
-              }
-            >
+          <nav className="flex flex-wrap items-center gap-6">
+            <NavLink to="/member" className={navClass}>
               מתאמן
             </NavLink>
-            <NavLink
-              to="/coach"
-              className={({ isActive }) =>
-                `rounded-full px-4 py-2 ${isActive ? 'bg-[var(--accent)] font-bold text-black' : 'text-white/70 hover:text-white'}`
-              }
-            >
+            <NavLink to="/coach" className={navClass}>
               מאמן
             </NavLink>
             <button
@@ -40,7 +35,7 @@ export default function App() {
                   window.location.reload()
                 }
               }}
-              className="rounded-full px-3 py-2 text-white/40 hover:text-white"
+              className="min-h-[44px] px-1 text-[15px] text-chalk-dim hover:text-chalk"
             >
               איפוס דמו
             </button>

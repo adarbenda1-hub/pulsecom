@@ -1,5 +1,14 @@
+export type MemberStatus = 'reserve' | 'injured' | 'returned'
+
+export const STATUS_LABEL: Record<MemberStatus, string> = {
+  reserve: 'במילואים',
+  injured: 'בפציעה',
+  returned: 'חזרתי',
+}
+
 export type Member = {
   id: string
+  status?: MemberStatus
   firstName: string
   lastInitial: string
   nickname: string
@@ -28,5 +37,16 @@ export type Lead = {
   name: string
   phone: string
   referrerId: string
+  date: string
+}
+
+export type OfferType = 'praise' | 'personal' | 'thanks'
+
+export type Offer = {
+  id: string
+  type: OfferType
+  memberId: string
+  draft: string
+  status: 'pending' | 'approved' | 'skipped'
   date: string
 }

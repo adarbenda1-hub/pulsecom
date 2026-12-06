@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { Button, buttonClass, Card } from '../components/ui'
 import StoryCard, { renderStoryPng, TEMPLATES, type Template } from '../components/StoryCard'
-import { CURRENT_MEMBER_ID, displayName, formatDate, referralUrl } from '../lib/display'
+import studio from '../config/studio.json'
+import { CURRENT_MEMBER_ID, formatDate, referralUrl } from '../lib/display'
 import { addShare, getState } from '../lib/store'
 
 export default function StoryMaker() {
@@ -9,24 +11,20 @@ export default function StoryMaker() {
   const state = getState()
   const workout = state.workouts.find((w) => w.id === workoutId)
   const me = state.members.find((m) => m.id === CURRENT_MEMBER_ID)!
-  const [template, setTemplate] = useState<Template>('graphite')
+  const [template, setTemplate] = useState<Template>('board')
   const [bgImage, setBgImage] = useState<string | undefined>()
   const [showName, setShowName] = useState(me.showFullName)
   const [message, setMessage] = useState<string | null>(null)
 
-  const name = useMemo(
-    () => (showName ? `${me.firstName} ${me.lastInitial}׳` : me.nickname),
-    [showName, me],
-  )
-
   if (!workout) {
     return (
-      <p className="text-white/70">
+      <p className="text-chalk-dim">
         האימון לא נמצא. <Link className="underline" to="/member">חזרה למסך האימון</Link>
       </p>
     )
   }
 
+  const name = showName ? `${me.firstName} ${me.lastInitial}׳` : me.nickname
   const data = {
     template,
     title: workout.title,
@@ -36,6 +34,8 @@ export default function StoryMaker() {
     date: formatDate(workout.date),
     bgImage,
   }
+  const shareText = `סיימתי אימון ב-${studio.name}. בואו איתי: ${referralUrl(me.code)}`
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`
 
   function onPickImage(file: File | undefined) {
     if (!file) return
@@ -49,7 +49,7 @@ export default function StoryMaker() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `pulsecom-${workout!.id}.png`
+    a.download = `pulsecom-${workout!.id}-${template}.png`
     a.click()
     URL.revokeObjectURL(url)
     addShare(me.id, workout!.id)
@@ -59,7 +59,7 @@ export default function StoryMaker() {
   async function copyLink() {
     await navigator.clipboard.writeText(referralUrl(me.code))
     addShare(me.id, workout!.id)
-    setMessage('קישור ההפניה האישי הועתק, והשיתוף נרשם.')
+    setMessage('הקישור הועתק, והשיתוף נרשם.')
   }
 
   return (
@@ -69,71 +69,65 @@ export default function StoryMaker() {
       </div>
 
       <div className="flex max-w-md flex-col gap-7">
-        <div>
-          <h1 className="text-4xl font-extrabold leading-tight">צור סטורי</h1>
-          <p className="mt-2 text-white/60">בחר עיצוב, ואם תרצה, תמונת רקע מהאימון.</p>
+        <div className="flex flex-col gap-2">
+          <h1 className="font-title text-[52px] text-chalk">צור סטורי</h1>
+          <p className="text-chalk-dim">בחרי תבנית, ואם תרצי, תמונת רקע מהאימון.</p>
         </div>
 
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-2 text-sm text-white/60">עיצוב</legend>
-          <div className="flex gap-2">
-            {TEMPLATES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={template === t.id}
-                onClick={() => setTemplate(t.id)}
-                className={`flex-1 rounded-full py-3 font-bold ${
-                  template === t.id ? 'bg-[var(--accent)] text-black' : 'bg-white/10 text-white/80'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+          <legend className="mb-2 text-[13px] text-chalk-dim">תבנית</legend>
+          <div role="radiogroup" className="grid grid-cols-3 gap-2">
+            {TEMPLATES.map((t) => {
+              const selected = template === t.id
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setTemplate(t.id)}
+                  className={`min-h-[52px] rounded-[2px] text-[15px] font-medium hover:bg-surface-2 ${
+                    selected ? 'border-2 border-accent text-chalk' : 'border border-line text-chalk-dim'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              )
+            })}
           </div>
         </fieldset>
 
-        <label className="flex flex-col gap-2 text-sm text-white/70">
+        <label className="flex flex-col gap-2 text-[13px] text-chalk-dim">
           תמונת רקע (לא חובה)
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => onPickImage(e.target.files?.[0])}
-            className="text-white/60"
-          />
+          <input type="file" accept="image/*" onChange={(e) => onPickImage(e.target.files?.[0])} className="text-chalk" />
         </label>
 
-        <label className="flex items-center gap-3 rounded-2xl bg-white/[0.05] p-4">
+        <label className="flex min-h-[52px] items-center gap-3 border-b border-line">
           <input
             type="checkbox"
             checked={showName}
             onChange={(e) => setShowName(e.target.checked)}
             className="h-5 w-5 accent-[var(--accent)]"
           />
-          <span>
-            הצג את השם המלא שלי. בלי הסימון יופיע רק הכינוי <strong>{displayName({ ...me, showFullName: false })}</strong>
+          <span className="text-[15px]">
+            הצג את השם המלא שלי. בלי הסימון יופיע רק הכינוי <strong>{me.nickname}</strong>
           </span>
         </label>
 
         <div className="flex flex-col gap-3">
-          <button
-            type="button"
-            onClick={download}
-            className="rounded-full bg-[var(--accent)] py-4 text-lg font-bold text-black"
-          >
-            הורד כתמונה
-          </button>
-          <button
-            type="button"
-            onClick={copyLink}
-            className="rounded-full border border-white/20 py-4 text-lg font-bold"
-          >
-            העתק קישור הפניה אישי
-          </button>
+          <Button block onClick={download}>
+            הורדה
+          </Button>
+          <a href={whatsappUrl} target="_blank" rel="noreferrer" onClick={() => addShare(me.id, workout.id)} className={buttonClass('secondary', true)}>
+            שתפי בוואטסאפ
+          </a>
+          <Button variant="secondary" block onClick={copyLink}>
+            העתק קישור
+          </Button>
           {message && (
-            <p role="status" className="text-sm text-[var(--accent)]">
-              {message}
-            </p>
+            <Card className="text-sm text-chalk" >
+              <p role="status">{message}</p>
+            </Card>
           )}
         </div>
       </div>
