@@ -64,7 +64,14 @@ export type Dashboard = {
   /** מפת חום: שורות לפי שעה (6..21), עמודות לפי יום בשבוע (0 = ראשון) */
   heat: number[][]
   heatMax: number
-  gallery: Array<{ share: ShareEvent; member: Member; workout: Workout; template: StoryTemplate; showName: boolean }>
+  gallery: Array<{
+    share: ShareEvent
+    member: Member
+    workout: Workout
+    template: StoryTemplate
+    showName: boolean
+    background: string
+  }>
 }
 
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 6)
@@ -120,6 +127,7 @@ export function buildDashboard(state: AppState, month: string, nowMs: number): D
         workout: workoutById.get(s.workoutId)!,
         template: s.template ?? 'board',
         showName: s.showName ?? member.showFullName,
+        background: s.background ?? 'concrete',
       }
     })
 

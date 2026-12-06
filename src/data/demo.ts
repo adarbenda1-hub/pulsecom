@@ -6,7 +6,7 @@ import type { Lead, LeadStage, LinkVisit, Member, MemberStatus, Offer, ShareEven
  * גרסת נתוני הדמו. כשמעלים את המספר, כל דפדפן שפתח את האתר בגרסה ישנה
  * יקבל את הדמו החדש בפתיחה הבאה (ונתוני הניסוי השמורים שלו יימחקו).
  */
-export const DEMO_DATA_VERSION = 3
+export const DEMO_DATA_VERSION = 4
 
 const STATUS: Record<string, MemberStatus> = {
   m7: 'reserve',
@@ -56,6 +56,7 @@ const CLASS_WEIGHTS = [30, 28, 8, 4, 4, 8, 8, 6, 4]
 const WEEK_FACTOR = [0.9, 0.45, 0.8, 1, 0.35, 0.75, 0.6, 1]
 
 const TEMPLATES: StoryTemplate[] = ['board', 'plate', 'area']
+const BACKGROUNDS = ['concrete', 'magnesia', 'floor', 'plate']
 
 export const TODAY = now()
 
@@ -133,6 +134,7 @@ export function buildDemo(): {
           date: iso(when + 30 * 60 * 1000),
           template: pick(TEMPLATES),
           showName: m.showFullName,
+          background: pick(BACKGROUNDS),
         })
       }
     })
@@ -202,7 +204,7 @@ export function buildDemo(): {
   for (let i = workouts.length - 1; i >= 0; i--) if (workouts[i].memberId === ME) workouts.splice(i, 1)
   for (let i = shares.length - 1; i >= 0; i--) if (shares[i].memberId === ME) shares.splice(i, 1)
   workouts.push(...mine)
-  shares.push({ id: 's-m1', memberId: ME, workoutId: mine[0].id, date: iso(TODAY - 1 * DAY), template: 'board', showName: true })
+  shares.push({ id: 's-m1', memberId: ME, workoutId: mine[0].id, date: iso(TODAY - 1 * DAY), template: 'board', showName: true, background: 'concrete' })
 
   workouts.sort((a, b) => b.date.localeCompare(a.date))
 

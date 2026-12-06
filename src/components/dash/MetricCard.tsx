@@ -3,8 +3,8 @@ import { weekDelta } from '../../lib/dashboard'
 
 /** קו מגמה קטן: 8 שבועות, מהישן לחדש. הנקודה האחרונה בהדגשה */
 export function Sparkline({ series, featured = false }: { series: number[]; featured?: boolean }) {
-  const W = 120
-  const H = 36
+  const W = 96
+  const H = 32
   const max = Math.max(1, ...series)
   const step = W / (series.length - 1)
   const pts = series.map((v, i) => [i * step, H - 4 - (v / max) * (H - 8)] as const)
@@ -48,8 +48,8 @@ export default function MetricCard({
   return (
     <div className={`flex flex-col gap-3 bg-surface p-5 ${featured ? 'border-t-2 border-accent' : 'border-t border-line'}`}>
       <span className="text-[13px] tracking-[0.04em] text-chalk-dim">{label}</span>
-      <div className="flex items-end justify-between gap-3">
-        <span className={`font-num text-[72px] leading-none ${featured ? 'text-accent-text' : 'text-chalk'}`}>
+      <div className="flex items-end justify-between gap-2">
+        <span className={`font-num text-[64px] leading-none ${featured ? 'text-accent-text' : 'text-chalk'}`}>
           {value}
           {suffix}
         </span>

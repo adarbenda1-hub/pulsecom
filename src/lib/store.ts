@@ -49,7 +49,7 @@ export function resetDemo(): AppState {
 export function addShare(
   memberId: string,
   workoutId: string,
-  opts: { template?: StoryTemplate; showName?: boolean } = {},
+  opts: { template?: StoryTemplate; showName?: boolean; background?: string } = {},
 ): AppState {
   const state = getState()
   state.shares.push({
@@ -59,6 +59,7 @@ export function addShare(
     date: new Date(now()).toISOString(),
     template: opts.template,
     showName: opts.showName,
+    background: opts.background,
   })
   save(state)
   return state

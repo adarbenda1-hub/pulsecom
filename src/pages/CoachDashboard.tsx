@@ -1,8 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Button, SectionNum, WarnStripe } from '../components/ui'
 import Funnel from '../components/dash/Funnel'
+import Avatar from '../components/dash/Avatar'
 import Heatmap from '../components/dash/Heatmap'
 import MetricCard from '../components/dash/MetricCard'
+import StoryGallery from '../components/dash/StoryGallery'
 import WeeklyBars from '../components/dash/WeeklyBars'
 import studio from '../config/studio.json'
 import { now } from '../lib/clock'
@@ -53,7 +55,7 @@ function Row({ children }: { children: ReactNode }) {
   )
 }
 
-const TOTAL_SECTIONS = 5
+const TOTAL_SECTIONS = 6
 
 export default function CoachDashboard() {
   const [, setVersion] = useState(0)
@@ -123,7 +125,11 @@ export default function CoachDashboard() {
         </section>
       </div>
 
-      <Section n={1} total={TOTAL_SECTIONS} title="הצעות לאישור">
+      <Section n={1} total={TOTAL_SECTIONS} title="סטוריז שששותפו">
+        <StoryGallery items={d.gallery} />
+      </Section>
+
+      <Section n={2} total={TOTAL_SECTIONS} title="הצעות לאישור">
         {d.pendingOffers.length === 0 && <p className="text-[15px] text-chalk-dim">אין הצעות ממתינות.</p>}
         {d.pendingOffers.map(({ offer, member }) => (
           <div key={offer.id} className="flex flex-col gap-3 border-b border-line py-4">
@@ -145,26 +151,26 @@ export default function CoachDashboard() {
         <p className="text-[13px] text-chalk-dim">אישור שומר את ההצעה כמאושרת בלבד. בגרסה זו ההודעה לא נשלחת.</p>
       </Section>
 
-      <Section n={2} total={TOTAL_SECTIONS} title="מתי משתפים">
+      <Section n={3} total={TOTAL_SECTIONS} title="מתי משתפים">
         <p className="text-[14px] text-chalk-dim">שיתופים לפי יום ושעת שיעור בחודש הנבחר. הכתום כהה יותר ככל שיש יותר שיתופים.</p>
         <Heatmap heat={d.heat} max={maxHeat} />
       </Section>
 
-      <Section n={3} total={TOTAL_SECTIONS} title="שיתפו החודש">
+      <Section n={4} total={TOTAL_SECTIONS} title="שיתפו החודש">
         {d.shared.length === 0 && <p className="text-[15px] text-chalk-dim">אין שיתופים בחודש הזה.</p>}
         {d.shared.map(({ member, lastShare }) => (
           <Row key={member.id}>
-            <span>{displayName(member)}</span>
+            <span className="flex items-center gap-3"><Avatar member={member} />{displayName(member)}</span>
             <span className="text-[13px] text-chalk-dim">{formatDate(lastShare)}</span>
           </Row>
         ))}
       </Section>
 
-      <Section n={4} total={TOTAL_SECTIONS} title="הפסיקו לשתף">
+      <Section n={5} total={TOTAL_SECTIONS} title="הפסיקו לשתף">
         {d.stopped.length === 0 && <p className="text-[15px] text-chalk-dim">אין מתאמנים כאלה.</p>}
         {d.stopped.map(({ member, lastShare }) => (
           <Row key={member.id}>
-            <span>{displayName(member)}</span>
+            <span className="flex items-center gap-3"><Avatar member={member} />{displayName(member)}</span>
             <span className="text-[13px] text-chalk-dim">שיתוף אחרון: {formatDate(lastShare)}</span>
           </Row>
         ))}
@@ -181,7 +187,7 @@ export default function CoachDashboard() {
         )}
       </Section>
 
-      <Section n={5} total={TOTAL_SECTIONS} title="הגיעו דרך קישור">
+      <Section n={6} total={TOTAL_SECTIONS} title="הגיעו דרך קישור">
         {d.leads.length === 0 && <p className="text-[15px] text-chalk-dim">אין לידים בחודש הזה.</p>}
         {d.leads.map(({ lead, referrer }) => (
           <Row key={lead.id}>

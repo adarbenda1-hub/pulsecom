@@ -60,7 +60,7 @@ export default function WeeklyBars({ series, nowMs }: { series: number[]; nowMs:
         })}
         {/* הממוצע: קו מקווקו */}
         <line x1={0} x2={W} y1={yOf(avg)} y2={yOf(avg)} stroke="var(--chalk)" strokeWidth={1.5} strokeDasharray="6 5" />
-        <text x={W - 4} y={yOf(avg) - 6} textAnchor="end" fill="var(--chalk)" fontSize={12}>
+        <text x={4} y={yOf(avg) - 6} textAnchor="start" fill="var(--chalk)" fontSize={12}>
           ממוצע {avg.toFixed(1)}
         </text>
       </svg>

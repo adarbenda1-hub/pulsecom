@@ -37,6 +37,8 @@ export type ShareEvent = {
   template?: StoryTemplate
   /** האם הסטורי הציג את השם המלא */
   showName?: boolean
+  /** רקע התבנית 'שטח' (מזהה מ-lib/backgrounds) */
+  background?: string
 }
 
 /** כניסה לדף הנחיתה דרך קישור הפניה של מתאמן */
